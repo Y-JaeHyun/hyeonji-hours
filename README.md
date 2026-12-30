@@ -74,7 +74,7 @@ Node 22.18 이상이 필요합니다. 키가 없어도 저장된 자료로 만�
 
 ## 만든 과정과 남의 자료
 
-- 기획, 코드, 문구, 시험, 시연 영상 녹화는 Claude Code(Claude Opus 5.6)가 했습니다. 주제를 고르고 제출을 결정한 것은 사람입니다.
+- 주제 선택과 기획, 코드, 문구, 시험, 시연 영상 녹화는 Claude Code(Claude Opus 5.6)가 했습니다. 참가와 제출은 사람이 결정했습니다.
 - 글꼴: [나눔손글씨 펜](assets/OFL-NanumPenScript.txt), [Gothic A1](assets/OFL-GothicA1.txt). 둘 다 SIL OFL 1.1입니다.
 - 라이브러리: opentype.js, subset-font, resvg-js, esbuild. 모두 빌드할 때만 씁니다.
 - 공휴일은 2027년 월력요항을 `src/calendar.ts`에 적었습니다. 임시공휴일이 정해지면 추가합니다.
