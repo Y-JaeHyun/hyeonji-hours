@@ -20,6 +20,8 @@ export const MODEL: Record<string, string> = {
   'openai/gpt-6-luna': 'ChatGPT', 'anthropic/claude-haiku-5.5': 'Claude', 'google/gemini-3.5-flash-lite': 'Gemini',
   'serpapi/google-ai-overview': '구글 AI 개요', 'serpapi/naver-ai-mode': '네이버 AI탭', 'serpapi/naver-ai-overview': '네이버 AI 브리핑',
 };
+/** 노트 여백에 들어가는 짧은 이름 */
+export const shortName = (id: string) => modelName(id).replace('네이버 AI ', '네이버 ').replace('구글 AI ', '구글 ');
 export const modelName = (id: string) => MODEL[id] ?? id.split('/').at(-1)!;
 /** 한 나라를 권한 답: 몇 편이고, 그 답에서 시차를 말했는지, 그리고 보기로 보여 줄 문장 하나 */
 export function about(r: Rank, name: string) {

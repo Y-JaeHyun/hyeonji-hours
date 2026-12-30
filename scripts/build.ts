@@ -3,13 +3,14 @@ import { existsSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
 import { build } from 'esbuild';
 import { body, lines, type Line } from '../src/body.ts';
+import { asks as readAsks, place, scores, type Ask } from '../src/ai.ts';
 import { SEASONS, code, dayText, longest, weekday, workdays } from '../src/calendar.ts';
 import { FAR, about, facts, modelName } from '../src/facts.ts';
 import { bundle, write } from '../src/ink.ts';
 import { PLACES, type Place } from '../src/places.ts';
 import { SOURCE, plain, type Rank } from '../src/rank.ts';
 import { clock, esc, hours, josa, office } from '../src/text.ts';
-import { NOTES, advice, headline, recovery, rows, said, sheet, type Said } from '../src/view.ts';
+import { NOTES, advice, answers, askSheet, headline, quote, recovery, rows, said, sheet, source as ask, type Said } from '../src/view.ts';
 import { common, face, outline } from './fonts.ts';
 
 const root = new URL('../', import.meta.url), dist = new URL('dist/', root);
@@ -22,12 +23,17 @@ const js = (await build({ entryPoints: [new URL('src/main.ts', root).pathname], 
 const NAME = '지렁이 회의록', WHAT = 'AI가 권한 나라에 다녀온 첫 출근날, 내 회의록이 몇 시에 지렁이 글씨가 되는지 미리 봅니다.';
 const all = outline(common());
 const has = (s: string) => Object.fromEntries([...new Set(s)].filter((c) => all[c]).map((c) => [c, all[c]!]));
-const starter = has(Object.values(NOTES).join('') + PLACES.map((p) => p.name).join('') + NAME + '다녀온월화수목금토일요()0123456789오전후시내회의록은이렇게됩니다출처GenRank.com');
+const starter = has(Object.values(NOTES).join('') + PLACES.map((p) => p.name).join('') + NAME + '다녀온월화수목금토일요()0123456789오전후시내회의록은이렇게됩니다출처GenRank.com,');
 const trip = longest(SEASONS[0], 3), firstDay = workdays(trip.end, 1)[0]!, HOUR = 10;
 const measured = `${f.from}~${f.to} 주`;
 const entity = (name: string) => rank.rankings.find((r) => plain(r.name) === name);
 const gen = (name: string) => { const e = entity(name); return e?.slug ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(e.slug)}` : SOURCE; };
-const ask = (slug: string) => `https://www.genrank.com/ko-kr/q/${slug}`;
+const asks = readAsks(rank);
+/** 색인표에 적는 짧은 이름. 새 질문이 생기면 질문 앞부분을 쓴다. */
+const TAB: Record<string, string> = { 'travel-countries-best-general-6': '신혼여행', 'travel-countries-best-general': '역사와 문화', 'countries-visit-ko': '가장 좋은', 'travel-countries-best-general-5': '겨울에 따뜻한', 'travel-countries-best-general-3': '효도여행', 'travel-countries-best-general-2': '첫 해외여행', 'travel-countries-best-general-4': '물가 싼' };
+const tabs = [...asks].sort((a, b) => { const k = Object.keys(TAB), n = (x: Ask) => (k.indexOf(x.slug) + 99) % 99; return n(a) - n(b); });
+const tabName = (a: Ask) => TAB[a.slug] ?? a.text.slice(0, 7);
+const index = (base: string, now: string) => `<nav class="tabs" id="asks" aria-label="AI에게 물은 질문">${tabs.map((a) => `<a href="${base}q/${a.slug}/" data-q="${a.slug}"${a.slug === now ? ' aria-current="true"' : ''}>${tabName(a)}</a>`).join('')}</nav>`;
 const qText = (slug: string) => rank.questions.find((q) => q.slug === slug)?.text ?? slug;
 const says: Record<string, Said> = Object.fromEntries(PLACES.map((p) => { const x = about(rank, p.name); return [p.slug, { rank: entity(p.name)?.rank ?? null, count: x.count, jetlag: x.jetlag, url: gen(p.name) }]; }));
 const mark = write(NAME, all, 0, 100, 900);
@@ -49,18 +55,26 @@ function page(o: { title: string; desc: string; path: string; body: string; scri
 <style>@@FONT@@${css}</style></head><body><div class="book">${o.body}</div>${o.script ?? ''}</body></html>` });
 }
 
-function app(p: Place, base: string): { html: string; script: string } {
+const HOME = tabs[0]!;
+const atTen = (p: Place): Line => lines(body({ place: p, ...trip }), firstDay, 5).find((x) => x.hour === HOUR)!;
+/** 그 질문에서 글씨가 가장 무너지는 답 */
+const worstOf = (a: Ask) => [...a.takes].sort((x, y) => atTen(place(y.picks[0])!).droop - atTen(place(x.picks[0])!).droop)[0];
+function app(p: Place, base: string, a0: Ask, own: { ask?: string; country?: string }): { html: string; script: string } {
   const b = body({ place: p, ...trip }), l = lines(b, firstDay, 5), now = l.find((x) => x.hour === HOUR)!, a = advice(l, HOUR);
   const seasons = SEASONS.flatMap((s) => [0, 3].map((n) => { const t = longest(s, n); return `<option value="${code(t.start)}-${code(t.end)}"${t.start === trip.start && t.end === trip.end ? ' selected' : ''}>${s.name} ${t.end - t.start + 1}일${n ? ` (연차 ${t.leave.length})` : ''}</option>`; }));
   const sorted = [...PLACES].sort((x, y) => (entity(x.name)?.rank ?? 999) - (entity(y.name)?.rank ?? 999));
+  const take = a0.takes.find((t) => t.picks[0] === p.slug);
   const html = `<div class="trip" id="trip" hidden><p id="trip-text"></p><button type="button" id="trip-open">내 회의록 보기</button><button type="button" id="trip-drop">지우기</button></div>
 <header class="top pad">${logo(base)}</header>
-<main><div class="pad"><p class="what">${WHAT}</p><h1 id="head">${headline(p, weekday(firstDay), now)}</h1>
+<main><div class="pad"><p class="what">AI 답대로 여행하면 월요일 회의록이 이렇게 돼요.</p><h1 id="head">${headline(p, weekday(firstDay), now)}</h1>
 <div class="pick"><label>AI가 권한 나라<select id="country">${sorted.map((x) => `<option value="${x.slug}"${x === p ? ' selected' : ''}>${x.name}</option>`).join('')}</select></label>
 <label>2027년 휴가<select id="when">${[...new Set(seasons)].join('')}<option value="own">날짜 직접 고르기</option></select></label></div>
-<p class="said" id="said">${said(p, says[p.slug]!, measured)}</p>
 <div class="own" id="own" hidden><label>떠나는 날<input type="date" id="from" min="2027-01-01" max="2027-12-20"></label><label>돌아오는 날<input type="date" id="to" min="2027-01-01" max="2027-12-26"></label></div>
-<div class="days" id="days" role="group" aria-label="돌아온 뒤 출근하는 날">${workdays(trip.end, 5).map((d, n) => `<button type="button" data-n="${n}" aria-pressed="${!n}"><b>${weekday(d)[0]}</b>${dayText(d).replace(/\(.*/, '')}</button>`).join('')}</div></div>
+</div>
+<section class="ask"><div class="pad">${index(base, a0.slug)}<h2 id="asked">“${esc(a0.text)}”</h2><p class="hint">AI 답을 <b id="ai-when">${weekday(firstDay)} ${office(HOUR)}의 손</b>으로 받아 적었어요.</p></div>
+<ol class="page" id="ai">${answers(a0, atTen, starter, take?.model ?? '')}</ol>
+<div class="pad"><p class="quote" id="quote">${quote(a0, take)}</p><p class="said" id="said">${said(p, says[p.slug]!, measured)}</p></div></section>
+<div class="pad"><h2 class="next">그날 내 회의록</h2><div class="days" id="days" role="group" aria-label="돌아온 뒤 출근하는 날">${workdays(trip.end, 5).map((d, n) => `<button type="button" data-n="${n}" aria-pressed="${!n}"><b>${weekday(d)[0]}</b>${dayText(d).replace(/\(.*/, '')}</button>`).join('')}</div></div>
 <ol class="page" id="page">${rows(l, NOTES, starter, HOUR)}</ol>
 <div class="do"><p id="advice" aria-live="polite">${a.text}</p><button type="button" id="move">${a.same ? '이 회의록 보내기' : `${office(a.to.hour)}로 옮기자고 보내기`}</button></div>
 <div class="pad"><div class="mine"><label for="mine" id="mine-label">${office(HOUR)}에 할 회의를 직접 적어 보세요</label><input id="mine" maxlength="18" autocomplete="off" value="${NOTES[HOUR]}"><p class="state" id="ink-state" role="status"></p></div>
@@ -68,7 +82,7 @@ function app(p: Place, base: string): { html: string; script: string } {
 <h2>언제 다시 또박또박 쓰나</h2><p id="recover">${recovery(p, b, firstDay)}</p><p><small id="span">${dayText(trip.start)} 출발, ${dayText(trip.end)} 밤 도착</small></p>
 <label>전날 밤 잔 시간<select id="sleep">${[3, 4, 5, 6, 7].map((n) => `<option value="${n}"${n === 5 ? ' selected' : ''}>${n}시간</option>`).join('')}</select></label>
 <p class="state" id="fresh" role="status"></p>`;
-  const script = `<div id="toast" role="status"></div><script type="application/json" id="boot">${JSON.stringify({ glyphs: starter, week: rank.week, base, country: p.slug, span: measured, said: says }).replace(/</g, '\\u003c')}</script><script>${js.replace(/<\/script/g, '<\\/script')}</script>`;
+  const script = `<div id="toast" role="status"></div><script type="application/json" id="boot">${JSON.stringify({ glyphs: starter, week: rank.week, base, path: own.ask ? `q/${own.ask}/` : own.country ? `${own.country}/` : '', ask: a0.slug, country: own.country ?? '', span: measured, asks, said: says }).replace(/</g, '\\u003c')}</script><script>${js.replace(/<\/script/g, '<\\/script')}</script>`;
   return { html, script };
 }
 const quotes = (list = f.quotes) => `<ul class="quotes">${list.map((a) => `<li>“${esc(a.jetlag!.replace(/^[-\s]+/, ''))}”<br><small>${modelName(a.model)}, <a href="${ask(a.q)}">${esc(qText(a.q))}</a>, ${a.week} 주</small></li>`).join('')}</ul>`;
@@ -84,12 +98,16 @@ const italy = PLACES.find((p) => p.slug === 'italy')!;
 const sheetOf = (p: Place) => sheet(p, firstDay, lines(body({ place: p, ...trip }), firstDay, 5), NOTES, all, true);
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-const home = app(italy, '');
-page({ title: `${NAME}: 여행 다녀온 첫 출근날, 몇 시에 졸릴까`, desc: WHAT, path: '', body: `${home.html}${found}${quotes()}
-<h2>어떤 질문에서 나온 나라인가</h2><ul class="quotes">${rank.questions.map((q) => `<li><a href="q/${q.slug}/">${esc(q.text)}</a></li>`).join('')}</ul>${lands('')}${method}${footer}</div></main>`, script: home.script });
-await og('', sheetOf(italy));
+const byAsk = scores(rank, trip, firstDay, HOUR, 'q'), byModel = scores(rank, trip, firstDay, HOUR, 'model');
+const bar = (x: { total: number; worm: number }) => `<span class="tally"><i style="width:${Math.round((x.worm / x.total) * 100)}%"></i></span><b>${x.total}편 중 ${x.worm}편</b>`;
+const topAsk = byAsk[0]!, noAsk = byAsk.filter((x) => !x.worm).length;
+const blame = (base: string) => `<h2>월요일을 망치는 건 어떤 질문일까</h2><p>${f.weeks}주 동안 AI가 <b>먼저 적은 나라</b>에 설날 ${trip.end - trip.start + 1}일을 다녀오면, 첫 출근날 오전 10시에 글씨가 끊기는 답을 셌어요. “${esc(qText(topAsk.key))}”는 ${topAsk.total}편 중 ${topAsk.worm}편이에요.${noAsk ? ` ${noAsk}개 질문은 한 편도 없어요.` : ''}</p>
+<ul class="bars">${byAsk.map((x) => `<li><a href="${base}q/${x.key}/">${esc(qText(x.key))}</a>${bar(x)}</li>`).join('')}</ul><h3>AI마다 세면</h3><ul class="bars">${byModel.map((x) => `<li><span>${modelName(x.key)}</span>${bar(x)}</li>`).join('')}</ul><p><small>출처: <a href="${SOURCE}">GenRank.com 국가 질문</a>, ${measured}. 답에 먼저 적힌 나라를 셌고, 글씨가 끊기는 기준은 이 사이트가 정했어요.</small></p>`;
+const home = app(place(worstOf(HOME)?.picks[0]) ?? italy, '', HOME, {});
+page({ title: `${NAME}: 여행 다녀온 첫 출근날, 몇 시에 졸릴까`, desc: WHAT, path: '', body: `${home.html}${blame('')}${found}${quotes()}${lands('')}${method}${footer}</div></main>`, script: home.script });
+await og('', askSheet(HOME, atTen, all));
 for (const p of PLACES) {
-  const a = app(p, '../'), x = about(rank, p.name), b = body({ place: p, ...trip }), l = lines(b, firstDay, 5), top = advice(l, HOUR);
+  const mineAsk = tabs.find((q) => q.takes.some((t) => t.picks[0] === p.slug)) ?? tabs.find((q) => q.takes.some((t) => t.picks.includes(p.slug))) ?? HOME, a = app(p, '../', mineAsk, { country: p.slug }), x = about(rank, p.name), b = body({ place: p, ...trip }), l = lines(b, firstDay, 5), top = advice(l, HOUR);
   const asked = rank.questions.filter((q) => q.picks.some((k) => plain(k.name) === p.name));
   const e = entity(p.name);
   page({ title: `${p.name} 다녀온 월요일 10시, 내 몸은 ${tenAt(p)} | ${NAME}`, desc: `${p.name} 시차 때문에 돌아온 첫 출근날 회의록이 언제 지렁이가 되는지 보여 줍니다. ${top.text}`, path: `${p.slug}/`, body: `${a.html}
@@ -101,10 +119,11 @@ for (const q of rank.questions) {
   const picks = q.picks.flatMap((k) => { const p = PLACES.find((x) => x.name === plain(k.name)); return p ? [{ p, n: k.models.length }] : []; });
   const mine = (rank.answers ?? []).filter((a) => a.q === q.slug), jet = mine.filter((a) => a.jetlag);
   const worst = picks.reduce((a, x) => { const d = (p: Place) => Math.abs(body({ place: p, ...trip }).adapted); return d(x.p) > d(a.p) ? x : a; }, picks[0]!);
-  page({ title: `“${q.text}” AI가 답한 나라, 다녀온 다음 날은 | ${NAME}`, desc: `AI 6곳이 답한 나라마다 돌아온 첫 출근날 오전 10시에 내 몸이 몇 시인지 견줍니다. 시차를 말한 답은 ${mine.length}편 중 ${jet.length}편입니다.`, path: `q/${q.slug}/`, body: `<header class="top pad">${logo('../../')}</header><main class="pad"><p class="what crumb"><a href="${ask(q.slug)}">GenRank.com 질문 원문</a>, ${rank.week} 주</p><h1>“${esc(q.text)}”<br>AI가 답한 나라에 <em>다녀온 다음 날</em></h1>
-<p>${f.weeks}주 동안 받은 답 ${mine.length}편 중 시차를 말한 답은 ${jet.length}편이에요. 아래 시각은 설날에 ${trip.end - trip.start + 1}일 다녀온 첫 출근날 오전 10시의 몸 시계예요. ${worst ? `${worst.p.name}에서 돌아온 몸이 가장 많이(${hours(Math.abs(body({ place: worst.p, ...trip }).adapted))}) 어긋나 있어요.` : ''}</p>
-<ul class="quotes">${picks.map(({ p, n }) => `<li><a href="../../${p.slug}/"><b>${p.name}</b></a> 내 몸은 ${tenAt(p)}<br><small>AI 6곳 중 ${n}곳이 답함, <a href="${gen(p.name)}">GenRank.com ${p.name}</a>, ${rank.week} 주</small></li>`).join('')}</ul>${jet.length ? `<h2>시차를 말한 답</h2>${quotes(jet)}` : ''}${method}${footer}</main>` });
-  await og(`q/${q.slug}/`, sheetOf(worst?.p ?? italy));
+  const a0 = asks.find((a) => a.slug === q.slug)!, bad = byAsk.find((x) => x.key === q.slug), a = app(place(worstOf(a0)?.picks[0]) ?? worst?.p ?? italy, '../../', a0, { ask: q.slug });
+  page({ title: `“${q.text}” AI 답대로 다녀온 월요일 | ${NAME}`, desc: `AI 6곳이 답한 나라에 다녀오면 첫 출근날 오전 10시에 내 몸은 몇 시일까요. ${bad ? `${bad.total}편 중 ${bad.worm}편은 회의록이 지렁이가 됩니다.` : ''}`, path: `q/${q.slug}/`, body: `${a.html}
+<h2>“${esc(q.text)}”에 나온 나라</h2><p><a href="${ask(q.slug)}">GenRank.com 질문 원문</a>에 ${f.weeks}주 동안 AI가 한 답 ${mine.length}편 중 시차를 말한 답은 ${jet.length}편이에요. 아래 시각은 설날에 ${trip.end - trip.start + 1}일 다녀온 첫 출근날 오전 10시의 몸 시계예요. ${worst ? `${worst.p.name}에서 돌아온 몸이 가장 많이(${hours(Math.abs(body({ place: worst.p, ...trip }).adapted))}) 어긋나 있어요.` : ''}</p>
+<ul class="quotes">${picks.map(({ p, n }) => `<li><a href="../../${p.slug}/"><b>${p.name}</b></a> 내 몸은 ${tenAt(p)}<br><small>AI 6곳 중 ${n}곳이 답함, <a href="${gen(p.name)}">GenRank.com ${p.name}</a>, ${rank.week} 주</small></li>`).join('')}</ul>${jet.length ? `<h2>시차를 말한 답</h2>${quotes(jet)}` : ''}${blame('../../')}${method}${footer}</div></main>`, script: a.script });
+  await og(`q/${q.slug}/`, askSheet(a0, atTen, all));
 }
 if (existsSync(new URL('docs/demo.mp4', root))) {
   page({ title: `시연 영상 | ${NAME}`, desc: `${NAME}을 휴대폰 화면에서 직접 써 보는 영상입니다.`, path: 'demo/', body: `<header class="top pad">${logo('../')}</header><main class="pad"><h1>시연 영상</h1><p>이탈리아에 9일 다녀온 월요일의 회의록을 직접 써 봅니다.</p><video controls playsinline preload="metadata" poster="og.png" src="demo.mp4"></video><p><a href="../">직접 써 보기</a></p>${footer}</main>` });
@@ -122,7 +141,7 @@ for (const x of files) {
 }
 await mkdir(new URL('glyphs/', dist), { recursive: true });
 for (const id of new Set(Object.keys(all).map(bundle))) await writeFile(new URL(`glyphs/${id}.json`, dist), JSON.stringify(Object.fromEntries(Object.entries(all).filter(([c]) => bundle(c) === id))));
-await writeFile(new URL('latest.json', dist), JSON.stringify({ week: rank.week, total: f.total }));
+await writeFile(new URL('latest.json', dist), JSON.stringify({ week: rank.week, total: f.total, span: measured, asks, said: says }));
 await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${slugs.map((u) => `<url><loc>${site}${u}</loc></url>`).join('')}</urlset>`);
 await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
 console.log(`${files.length}쪽, GenRank ${rank.week}, 글꼴 ${Math.round(font.length / 1024)}KB, 손글씨 ${Math.round(JSON.stringify(all).length / 1024)}KB, 처음 글자 ${Math.round(JSON.stringify(starter).length / 1024)}KB`);

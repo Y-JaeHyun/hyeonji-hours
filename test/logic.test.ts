@@ -1,13 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { asks, countries, scores } from '../src/ai.ts';
 import { RATE, best, body, gap, kss, lines, low } from '../src/body.ts';
 import { SEASONS, code, dayOf, kst, longest, workdays } from '../src/calendar.ts';
 import { facts } from '../src/facts.ts';
 import { ics } from '../src/ics.ts';
 import { bundle, write, type Glyphs } from '../src/ink.ts';
+import { EMPTY } from '../src/notice.ts';
 import { PLACES } from '../src/places.ts';
 import { plain, type Rank } from '../src/rank.ts';
+import { answers } from '../src/view.ts';
 import { brief, clock, josa, office } from '../src/text.ts';
 
 const place = (slug: string) => PLACES.find((p) => p.slug === slug)!;
@@ -59,5 +62,22 @@ test('저장한 자료에서 시차를 말한 문장은 모두 시차라는 말�
   const r: Rank = JSON.parse(readFileSync(new URL('../data/genrank.json', import.meta.url), 'utf8'));
   assert.ok(facts(r).total > 0 && facts(r).quotes.every((x) => x.jetlag!.includes('시차')));
   assert.equal(plain('조지아 (국가)'), '조지아');
+});
+test('질문마다 여섯 AI의 답을 나라로 옮기고, 나라가 아닌 이름은 뺀다', () => {
+  const r: Rank = JSON.parse(readFileSync(new URL('../data/genrank.json', import.meta.url), 'utf8')), all = asks(r);
+  assert.equal(all.length, r.questions.length);
+  for (const a of all) for (const t of a.takes) assert.ok(t.picks.length && t.picks.every((x) => PLACES.some((p) => p.slug === x)));
+  const x = { q: 'q', week: 'w', model: 'm', names: ['유럽', '조지아 (국가)'], jetlag: null, flight: null, says: {} };
+  assert.deepEqual(countries(x).map((p) => p.slug), ['georgia']);
+});
+test('답이 없는 질문은 빈 목록이고 안내가 나온다', () => {
+  const [a] = asks({ week: 'w', category: '', rankings: [], questions: [{ slug: 'q', text: 'q', models: 0, picks: [] }], answers: [] });
+  assert.deepEqual(a!.takes, []);
+  assert.ok(answers(a!, () => { throw new Error(); }, {}, '').includes(EMPTY));
+});
+test('글씨가 끊기는 답은 먼저 적은 나라로 센다', () => {
+  const a = (model: string, names: string[]) => ({ q: 'q', week: 'w', model, names, jetlag: null, flight: null, says: {} });
+  const s = scores({ week: 'w', category: '', rankings: [], questions: [], answers: [a('m', ['일본', '이탈리아']), a('m', ['이탈리아'])] }, nine, first, 10, 'model');
+  assert.deepEqual(s, [{ key: 'm', total: 2, worm: 1 }]);
 });
 test('달력 파일의 회의 시각은 한국 시간과 맞는다', () => assert.match(ics(place('italy'), body({ place: place('italy'), ...nine }), first, first, 9, 'https://x'), /DTSTART:20270215T000000Z/));
