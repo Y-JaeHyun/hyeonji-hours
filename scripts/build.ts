@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { SEASONS, dayOf, longest, shortDay } from '../src/calendar.ts';
 import { PLACES, type Place } from '../src/places.ts';
@@ -56,8 +56,13 @@ for (const p of PLACES) {
   await mkdir(new URL(`${p.slug}/`, dist), { recursive: true });
   await writeFile(new URL(`${p.slug}/index.html`, dist), country(p));
 }
+await mkdir(new URL('demo/', dist), { recursive: true });
+await copyFile(new URL('docs/demo.mp4', root), new URL('demo/demo.mp4', dist));
+await writeFile(new URL('demo/index.html', dist), page('시연 영상: 연차 하루, 현지 몇 시간?', '연휴와 연차를 고르고 AI가 추천한 나라의 현지 시간을 견주는 39초 시연 영상입니다.', 'demo/', `<main>
+<p style="margin-top:28px"><a href="../">직접 써 보기</a></p><h1>시연 영상</h1><p class="lead">추석 사흘과 연차 이틀을 더한 아흐레를 견줘 봅니다. 39초, 소리는 없어요.</p>
+<video controls playsinline preload="metadata" src="demo.mp4" style="display:block;width:100%;max-width:420px;aspect-ratio:9/16;background:var(--ink)"></video></main><footer>${source}</footer>`));
 if (site !== '/') {
-  await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...PLACES.map((p) => `${p.slug}/`)].map((u) => `<url><loc>${site}${u}</loc></url>`).join('')}</urlset>`);
+  await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'demo/', ...PLACES.map((p) => `${p.slug}/`)].map((u) => `<url><loc>${site}${u}</loc></url>`).join('')}</urlset>`);
   await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
 }
-console.log(`${PLACES.length + 1}쪽, GenRank ${rank ? rank.week : '연결 전'}`);
+console.log(`${PLACES.length + 2}쪽, GenRank ${rank ? rank.week : '연결 전'}`);
