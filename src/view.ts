@@ -35,9 +35,10 @@ export function finding(rows: Row[], q: Question | null): string {
   const long = open.reduce((a, r) => (r.trip.awake > a.trip.awake ? r : a));
   if (q) {
     const first = rows.reduce((a, r) => (r.said > a.said ? r : a));
-    if (first.trip.awake === 0) return `AI ${q.models}곳 중 ${first.said}곳이 ${first.place.name}${josa(first.place.name, '을', '를')} 말했지만, 이 휴가로는 도착하자마자 돌아와야 해요.`;
-    if (long.trip.awake > first.trip.awake) return `AI가 가장 많이 말한 ${first.place.name}에서는 ${first.trip.awake}시간, 덜 말한 ${long.place.name}에서는 ${long.trip.awake}시간을 깨어서 보내요.`;
-    return `AI가 가장 많이 말한 ${first.place.name}${josa(first.place.name, '이', '가')} 현지 시간도 ${first.trip.awake}시간으로 가장 길어요.`;
+    const who = first.said === q.models ? `AI ${q.models}곳이 모두` : `AI ${q.models}곳 중 ${first.said}곳이`;
+    if (first.trip.awake === 0) return `${who} ${first.place.name}${josa(first.place.name, '을', '를')} 말했지만, 이 휴가로는 도착하자마자 돌아와야 해요.`;
+    if (long.trip.awake > first.trip.awake) return `${who} 말한 ${first.place.name}에서는 ${first.trip.awake}시간, ${long.said}곳만 말한 ${long.place.name}에서는 ${long.trip.awake}시간을 깨어서 보내요.`;
+    return `${who} 말한 ${first.place.name}${josa(first.place.name, '이', '가')} 현지 시간도 ${first.trip.awake}시간으로 가장 길어요.`;
   }
   const far = open.reduce((a, r) => (r.trip.flight.out + r.trip.flight.back > a.trip.flight.out + a.trip.flight.back ? r : a));
   return `${long.place.name}에 가면 ${long.trip.awake}시간, 가장 멀리 ${far.place.name}에 가면 ${far.trip.awake}시간을 깨어서 보내요.`;

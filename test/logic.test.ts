@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SEASONS, dayOf, longest } from '../src/calendar.ts';
 import { PLACES } from '../src/places.ts';
+import { plain } from '../src/rank.ts';
 import { estimate, offset, plan } from '../src/trip.ts';
 
 const season = (id: string) => SEASONS.find((s) => s.id === id)!;
@@ -49,6 +50,10 @@ test('도쿄 사흘을 손으로 센 값과 같다', () => {
   const t = plan(longest(season('chuseok'), 0), place('japan'), { ...o, flight: { out: 2, back: 2 } });
   // 첫날 12:30~23시 10.5, 둘째 날 15, 셋째 날 8~17시 9
   assert.equal(t.awake, Math.round(34.5));
+});
+test('지수의 나라 이름을 맞춘다', () => {
+  assert.equal(plain('조지아 (국가)'), '조지아');
+  assert.equal(plain('조지아(국가)'), '조지아');
 });
 test('갈 수 없는 일정은 0시간', () => {
   assert.equal(plan(longest(season('children'), 0), place('peru'), o).awake, 0);

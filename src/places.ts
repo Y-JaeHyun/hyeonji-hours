@@ -32,6 +32,8 @@ export const PLACES: Place[] = [
   p('greece', '그리스', '아테네', 'ATH', 37.94, 23.94, 'Europe/Athens', { stop: true, detour: EU }),
   p('hungary', '헝가리', '부다페스트', 'BUD', 47.43, 19.26, 'Europe/Budapest', { detour: EU }),
   p('czechia', '체코', '프라하', 'PRG', 50.1, 14.26, 'Europe/Prague', { detour: EU }),
+  p('poland', '폴란드', '바르샤바', 'WAW', 52.17, 20.97, 'Europe/Warsaw', { detour: EU }),
+  p('netherlands', '네덜란드', '암스테르담', 'AMS', 52.31, 4.76, 'Europe/Amsterdam', { detour: EU }),
   p('iceland', '아이슬란드', '레이캬비크', 'KEF', 63.99, -22.61, 'Atlantic/Reykjavik', { stop: true, detour: EU }),
   p('newzealand', '뉴질랜드', '오클랜드', 'AKL', -37.01, 174.79, 'Pacific/Auckland'),
   p('australia', '호주', '시드니', 'SYD', -33.95, 151.18, 'Australia/Sydney'),

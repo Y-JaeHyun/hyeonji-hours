@@ -1,6 +1,6 @@
 import { MAX_LEAVE, SEASONS, longest, dayText } from './calendar.ts';
 import { PLACES } from './places.ts';
-import { SOURCE, type Rank } from './rank.ts';
+import { SOURCE, plain, type Rank } from './rank.ts';
 import { plan, stops } from './trip.ts';
 import { axis, breakText, esc, finding, gap, hm, strip, type Row } from './view.ts';
 
@@ -27,7 +27,7 @@ function save() {
 }
 function draw() {
   const b = longest(state.season, state.leave);
-  let rows: Row[] = PLACES.map((place) => ({ place, trip: plan(b, place, state), said: state.ask?.picks.find((p) => p.name === place.name)?.models.length ?? 0 }));
+  let rows: Row[] = PLACES.map((place) => ({ place, trip: plan(b, place, state), said: state.ask?.picks.find((p) => plain(p.name) === place.name)?.models.length ?? 0 }));
   if (state.ask) rows = rows.filter((r) => r.said > 0);
   const ask = state.ask && rows.length ? state.ask : null;
   rows.sort((a, z) => z.trip.awake - a.trip.awake || z.said - a.said);
