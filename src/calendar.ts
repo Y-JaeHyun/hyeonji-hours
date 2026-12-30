@@ -44,3 +44,13 @@ export function longest(season: Season, max: number): Break {
   }
   return top!;
 }
+export const code = (d: number) => { const t = at(d); return String(t.getUTCMonth() + 1).padStart(2, '0') + String(t.getUTCDate()).padStart(2, '0'); };
+export const iso = (d: number) => at(d).toISOString().slice(0, 10);
+export const fromIso = (s: string) => Math.round((Date.parse(s) - BASE) / DAY);
+export const weekday = (d: number) => `${'일월화수목금토'[at(d).getUTCDay()]}요일`;
+/** 휴가가 끝난 뒤 출근하는 날 n개 */
+export function workdays(end: number, n: number): number[] {
+  const out: number[] = [];
+  for (let d = end + 1; out.length < n; d++) if (!isOff(d)) out.push(d);
+  return out;
+}

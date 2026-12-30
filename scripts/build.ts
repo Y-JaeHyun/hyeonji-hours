@@ -1,68 +1,128 @@
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { Resvg } from '@resvg/resvg-js';
 import { build } from 'esbuild';
-import { SEASONS, dayOf, longest, shortDay } from '../src/calendar.ts';
+import { body, lines, type Line } from '../src/body.ts';
+import { SEASONS, code, dayText, longest, weekday, workdays } from '../src/calendar.ts';
+import { FAR, about, facts, modelName } from '../src/facts.ts';
+import { bundle, write } from '../src/ink.ts';
 import { PLACES, type Place } from '../src/places.ts';
 import { SOURCE, plain, type Rank } from '../src/rank.ts';
-import { RULE, estimate, plan } from '../src/trip.ts';
-import { esc, gap, hm, josa } from '../src/view.ts';
+import { clock, esc, hours, josa, office } from '../src/text.ts';
+import { NOTES, advice, headline, recovery, rows, said, sheet, type Said } from '../src/view.ts';
+import { common, face, outline } from './fonts.ts';
 
 const root = new URL('../', import.meta.url), dist = new URL('dist/', root);
 const site = (process.env.SITE_URL ?? '').replace(/\/?$/, '/');
-const rank: Rank | null = await readFile(new URL('data/genrank.json', root), 'utf8').then(JSON.parse, (e) => { if (e.code === 'ENOENT') return null; throw e; });
+const rank: Rank = JSON.parse(await readFile(new URL('data/genrank.json', root), 'utf8'));
+const f = facts(rank);
+if (!f.total) throw new Error('AI 답이 비어 있습니다.');
 const css = await readFile(new URL('src/style.css', root), 'utf8');
 const js = (await build({ entryPoints: [new URL('src/main.ts', root).pathname], bundle: true, minify: true, write: false, format: 'iife', target: 'es2022' })).outputFiles[0]!.text;
-
-const page = (title: string, desc: string, path: string, body: string, script = '') => `<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${site === '/' ? '' : `<link rel="canonical" href="${site}${path}">`}
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath fill='%23ffc21a' d='M0 0h10v10H0z'/%3E%3Cpath fill='%2333456f' d='M6 0h4v10H6z'/%3E%3C/svg%3E">
-<style>${css}</style></head><body>${body}${script}</body></html>`;
-const source = rank
-  ? `<p>출처: <a id="source" href="${SOURCE}">GenRank.com</a> 국가 지수, ${rank.week} 주. AI 서비스가 추천 질문에 답한 나라를 그대로 쓰고, 현지 시간은 이 사이트가 계산했어요. 유럽처럼 한 나라가 아닌 답과 공항 정보를 넣지 않은 나라는 목록에 없어요.</p>`
-  : '<p>GenRank.com 자료를 아직 연결하지 않은 빌드예요. 추천 정보 없이 계산만 보여 줘요.</p>';
-const how = `<h2>어떻게 셌나</h2><p>인천에서 저녁 9시 30분(퇴근 후) 또는 아침 ${RULE.morning}시에 떠나 마지막 날 밤 ${RULE.home}시까지 돌아온다고 봐요. 도착 뒤 1시간 30분과 귀국편 ${RULE.leave}시간 전부터는 공항 시간으로 빼고, 현지 시각 아침 ${RULE.wake}시부터 밤 ${RULE.sleep}시까지를 깨어 있는 시간으로 세요.</p>
-<p>비행시간은 대표 공항까지의 거리로 어림한 값이고 실제 항공편과 달라요. 환승으로 표시한 곳은 갈아타는 ${hm(RULE.stop)}을 더했어요. 직항은 계절마다 바뀌니 예매 전에 확인하세요. 시차 적응에 드는 시간은 빼지 않았어요.</p>`;
-
-const home = page('연차 하루, 현지 몇 시간?', '2027년 연휴에 연차를 며칠 붙이면 여행지에서 깨어 있는 시간이 몇 시간인지, AI가 추천한 나라끼리 견줘 봅니다.', '', `<main>
-<h1>연차 하루,<br>현지 몇 시간?</h1>
-<p class="lead">며칠 쉬는지보다 거기서 몇 시간 깨어 있는지가 궁금할 때. 비행기와 공항, 자는 시간을 빼고 셌어요.</p>
-<fieldset><legend>2027년 어느 연휴에 가나요?</legend><div id="seasons"></div></fieldset>
-<div class="row"><div><span class="label">붙일 연차</span><div class="step"><button id="less" type="button" aria-label="연차 하루 빼기">−</button><output id="leave" aria-live="polite"></output><button id="more" type="button" aria-label="연차 하루 더하기">+</button></div></div>
-<div class="checks"><label><input type="checkbox" id="evening">전날 퇴근하고 바로 떠나기</label><label><input type="checkbox" id="rest">마지막 날은 집에서 쉬기</label></div></div>
-<div id="asks" hidden><label class="label" for="ask">AI에게 뭐라고 물었을 때?</label><select id="ask"></select></div>
-<section class="result"><p id="when"></p><p id="spend"></p><p id="finding" aria-live="polite"></p>
-<ul class="key"><li><i class="awake"></i>깨어 있는 현지</li><li><i class="asleep"></i>자는 현지</li><li><i class="port"></i>공항</li><li><i class="air"></i>비행</li></ul>
-<ol id="list"></ol><button id="all" type="button" hidden></button></section>
-${how}<h2>나라별 2027년 표</h2><p>${PLACES.map((p) => `<a href="${p.slug}/">${p.name}</a>`).join(', ')}</p></main><footer>${source}</footer>`,
-  `<script type="application/json" id="rank">${JSON.stringify(rank).replace(/</g, '\\u003c')}</script><script>${js.replace(/<\/script/g, '<\\/script')}</script>`);
-
-function country(p: Place): string {
-  const f = estimate(p, dayOf('0701')), all = rank?.rankings.find((r) => plain(r.name) === p.name);
-  const said = rank?.questions.flatMap((q) => { const x = q.picks.find((k) => plain(k.name) === p.name); return x ? [`<li>“${esc(q.text)}”에 AI ${q.models}곳 중 ${x.models.length}곳</li>`] : []; }) ?? [];
-  const rows = SEASONS.map((s) => `<tr><th scope="row">${s.name}</th>${[0, 1, 2, 3].map((n) => { const b = longest(s, n), t = plan(b, p, { evening: true, rest: false }); return `<td>${t.awake ? `${t.awake}시간` : '-'}<br><small>${shortDay(b.start)}~${shortDay(b.end)}</small></td>`; }).join('')}</tr>`).join('');
-  const name = `${p.name}${josa(p.name, '은', '는')}`;
-  return page(`${p.name} 여행, 2027년 연휴에 가면 현지 몇 시간?`, `${name} 인천에서 ${p.city}까지 약 ${hm(f.out)}. 2027년 연휴마다 연차 0~3일로 현지에서 깨어 있는 시간을 계산했습니다.`, `${p.slug}/`, `<main>
-<p style="margin-top:28px"><a href="../">다른 나라와 견주기</a></p><h1>${p.name}, 연휴에 가면 현지 몇 시간?</h1>
-<p class="lead">${p.city}까지 약 ${hm(f.out)}${p.stop ? '(환승 포함)' : p.summer ? '(여름 직항 기준, 겨울에는 환승)' : ''}, 돌아올 때 약 ${hm(f.back)}. 1월 기준 ${gap(plan(longest(SEASONS[0], 0), p, { evening: false, rest: false }).diff)}. 전날 퇴근하고 떠날 때 현지에서 깨어 있는 시간이에요.</p>
-<div class="scroll"><table><thead><tr><th scope="col">2027년</th>${[0, 1, 2, 3].map((n) => `<th scope="col">연차 ${n}일</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-${said.length ? `<h2>AI는 언제 ${p.name}${josa(p.name, '을', '를')} 추천하나</h2>${all ? `<p>국가 지수 ${all.rank}위예요.</p>` : ''}<ul>${said.join('')}</ul>` : ''}${how}</main><footer>${source}</footer>`);
+const NAME = '지렁이 회의록', WHAT = 'AI가 권한 나라에 다녀온 첫 출근날, 내 회의록이 몇 시에 지렁이 글씨가 되는지 미리 봅니다.';
+const all = outline(common());
+const has = (s: string) => Object.fromEntries([...new Set(s)].filter((c) => all[c]).map((c) => [c, all[c]!]));
+const starter = has(Object.values(NOTES).join('') + PLACES.map((p) => p.name).join('') + NAME + '다녀온월화수목금토일요()0123456789오전후시내회의록은이렇게됩니다출처GenRank.com');
+const trip = longest(SEASONS[0], 3), firstDay = workdays(trip.end, 1)[0]!, HOUR = 10;
+const measured = `${f.from}~${f.to} 주`;
+const entity = (name: string) => rank.rankings.find((r) => plain(r.name) === name);
+const gen = (name: string) => { const e = entity(name); return e?.slug ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(e.slug)}` : SOURCE; };
+const ask = (slug: string) => `https://www.genrank.com/ko-kr/q/${slug}`;
+const qText = (slug: string) => rank.questions.find((q) => q.slug === slug)?.text ?? slug;
+const says: Record<string, Said> = Object.fromEntries(PLACES.map((p) => { const x = about(rank, p.name); return [p.slug, { rank: entity(p.name)?.rank ?? null, count: x.count, jetlag: x.jetlag, url: gen(p.name) }]; }));
+const mark = write(NAME, all, 0, 100, 900);
+const logo = (base: string) => `<a class="mark" href="${base || './'}" aria-label="${NAME} 처음으로"><svg viewBox="0 -74 ${Math.ceil(mark.width)} 100" aria-hidden="true"><path d="${mark.letters}"/></svg></a>`;
+const footer = `<footer><p>출처: <a href="${SOURCE}">GenRank.com 국가 지수</a>, ${measured} 측정. 답은 각 AI 서비스가 만든 것이고 사실과 다를 수 있어요. 졸음과 몸 시계는 이 사이트가 평균값으로 어림했어요. 의학 조언이 아니고, 운전해도 되는지 판단하는 데 쓰지 마세요.</p></footer>`;
+const slugs: string[] = [];
+const files: { path: string; html: string }[] = [];
+async function og(path: string, svg: string) {
+  await mkdir(new URL(path, dist), { recursive: true });
+  await writeFile(new URL(`${path}og.png`, dist), new Resvg(svg).render().asPng());
+}
+function page(o: { title: string; desc: string; path: string; body: string; script?: string }) {
+  slugs.push(o.path);
+  files.push({ path: o.path, html: `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17223f">
+<title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}"><link rel="canonical" href="${site}${o.path}">
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="${site}${o.path}"><meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:image" content="${site}${o.path}og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fdfdfb' d='M0 0h32v32H0z'/%3E%3Cpath fill='none' stroke='%231d3a9e' stroke-width='4' stroke-linecap='round' d='M4 14q3-8 6 0t6 0 6 3 5 10'/%3E%3C/svg%3E">
+<style>@@FONT@@${css}</style></head><body><div class="book">${o.body}</div>${o.script ?? ''}</body></html>` });
 }
 
+function app(p: Place, base: string): { html: string; script: string } {
+  const b = body({ place: p, ...trip }), l = lines(b, firstDay, 5), now = l.find((x) => x.hour === HOUR)!, a = advice(l, HOUR);
+  const seasons = SEASONS.flatMap((s) => [0, 3].map((n) => { const t = longest(s, n); return `<option value="${code(t.start)}-${code(t.end)}"${t.start === trip.start && t.end === trip.end ? ' selected' : ''}>${s.name} ${t.end - t.start + 1}일${n ? ` (연차 ${t.leave.length})` : ''}</option>`; }));
+  const sorted = [...PLACES].sort((x, y) => (entity(x.name)?.rank ?? 999) - (entity(y.name)?.rank ?? 999));
+  const html = `<div class="trip" id="trip" hidden><p id="trip-text"></p><button type="button" id="trip-open">내 회의록 보기</button><button type="button" id="trip-drop">지우기</button></div>
+<header class="top pad">${logo(base)}</header>
+<main><div class="pad"><p class="what">${WHAT}</p><h1 id="head">${headline(p, weekday(firstDay), now)}</h1>
+<div class="pick"><label>AI가 권한 나라<select id="country">${sorted.map((x) => `<option value="${x.slug}"${x === p ? ' selected' : ''}>${x.name}</option>`).join('')}</select></label>
+<label>2027년 휴가<select id="when">${[...new Set(seasons)].join('')}<option value="own">날짜 직접 고르기</option></select></label></div>
+<p class="said" id="said">${said(p, says[p.slug]!, measured)}</p>
+<div class="own" id="own" hidden><label>떠나는 날<input type="date" id="from" min="2027-01-01" max="2027-12-20"></label><label>돌아오는 날<input type="date" id="to" min="2027-01-01" max="2027-12-26"></label></div>
+<div class="days" id="days" role="group" aria-label="돌아온 뒤 출근하는 날">${workdays(trip.end, 5).map((d, n) => `<button type="button" data-n="${n}" aria-pressed="${!n}"><b>${weekday(d)[0]}</b>${dayText(d).replace(/\(.*/, '')}</button>`).join('')}</div></div>
+<ol class="page" id="page">${rows(l, NOTES, starter, HOUR)}</ol>
+<div class="do"><p id="advice" aria-live="polite">${a.text}</p><button type="button" id="move">${a.same ? '이 회의록 보내기' : `${office(a.to.hour)}로 옮기자고 보내기`}</button></div>
+<div class="pad"><div class="mine"><label for="mine" id="mine-label">${office(HOUR)}에 할 회의를 직접 적어 보세요</label><input id="mine" maxlength="18" autocomplete="off" value="${NOTES[HOUR]}"><p class="state" id="ink-state" role="status"></p></div>
+<div class="more"><button type="button" id="cal">달력에 담기</button><button type="button" id="pic">그림 저장</button><button type="button" id="keep">여행 담아 두기</button></div>
+<h2>언제 다시 또박또박 쓰나</h2><p id="recover">${recovery(p, b, firstDay)}</p><p><small id="span">${dayText(trip.start)} 출발, ${dayText(trip.end)} 밤 도착</small></p>
+<label>전날 밤 잔 시간<select id="sleep">${[3, 4, 5, 6, 7].map((n) => `<option value="${n}"${n === 5 ? ' selected' : ''}>${n}시간</option>`).join('')}</select></label>
+<p class="state" id="fresh" role="status"></p>`;
+  const script = `<div id="toast" role="status"></div><script type="application/json" id="boot">${JSON.stringify({ glyphs: starter, week: rank.week, base, country: p.slug, span: measured, said: says }).replace(/</g, '\\u003c')}</script><script>${js.replace(/<\/script/g, '<\\/script')}</script>`;
+  return { html, script };
+}
+const quotes = (list = f.quotes) => `<ul class="quotes">${list.map((a) => `<li>“${esc(a.jetlag!.replace(/^[-\s]+/, ''))}”<br><small>${modelName(a.model)}, <a href="${ask(a.q)}">${esc(qText(a.q))}</a>, ${a.week} 주</small></li>`).join('')}</ul>`;
+const verdict = f.easy === f.said ? `모두 “시차가 없다”거나 “작다”고 안심시키는 말이었어요` : `그중 ${f.easy}편은 “시차가 없다”거나 “작다”는 말이었어요`;
+const found = `<h2>AI는 시차를 말해 주지 않았어요</h2><p class="count">시차 ${FAR}시간 이상인 나라를 권한 답 ${f.far}편 중 시차가 크다고 알려 준 답은 <em>${f.farSaid}편</em></p>
+<p><a href="${SOURCE}">GenRank.com 국가 질문</a> ${rank.questions.length}개에 AI 6곳이 ${f.weeks}주 동안 한 답 ${f.total}편을 셌어요(${measured}). 시차라는 말이 나온 답은 ${f.said}편이고, ${verdict}. 질문에서 시차를 따로 묻지는 않았어요.</p>`;
+const method = `<h2>어떻게 어림했나</h2><p>몸 시계는 서쪽으로 가면 하루 92분, 동쪽으로 가면 하루 57분씩 옮겨 간다는 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2829880">시차 연구의 평균값</a>을 써요. 여행지에서 옮겨 간 만큼 돌아와서 되돌아오고, 두 방향 중 먼저 끝나는 쪽으로 움직인다고 봐요. 마지막 날 밤 10시에 도착해 아침 7시에 일어난다고 쳤어요.</p>
+<p>졸음은 깨어 있은 시간, 잔 시간, 몸 시계를 더하는 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4203690">세 과정 모형</a>으로 1~9점(KSS)을 내요. 점수가 4.3을 넘으면 글씨가 기울고 5.75면 거의 다 지렁이가 돼요. 이 기준은 그림을 위해 이 사이트가 정했어요. 커피, 나이, 비행기에서 잔 잠은 넣지 않았어요. 나라마다 대표 공항이 있는 도시의 시차를 써요.</p>`;
+const tenAt = (p: Place) => { const l: Line = lines(body({ place: p, ...trip }), firstDay, 5)[1]!; return clock(HOUR + l.shift); };
+const lands = (base: string) => `<h2>나라마다, 월요일 오전 10시에 내 몸은</h2><p>설날에 ${trip.end - trip.start + 1}일 다녀온 다음 날이에요.</p><ul class="lands">${[...PLACES].sort((x, y) => (entity(x.name)?.rank ?? 999) - (entity(y.name)?.rank ?? 999)).map((p) => `<li><a href="${base}${p.slug}/">${p.name}</a><small>${tenAt(p)}</small></li>`).join('')}</ul>`;
+
+const italy = PLACES.find((p) => p.slug === 'italy')!;
+const sheetOf = (p: Place) => sheet(p, firstDay, lines(body({ place: p, ...trip }), firstDay, 5), NOTES, all, true);
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-await writeFile(new URL('index.html', dist), home);
+const home = app(italy, '');
+page({ title: `${NAME}: 여행 다녀온 첫 출근날, 몇 시에 졸릴까`, desc: WHAT, path: '', body: `${home.html}${found}${quotes()}
+<h2>어떤 질문에서 나온 나라인가</h2><ul class="quotes">${rank.questions.map((q) => `<li><a href="q/${q.slug}/">${esc(q.text)}</a></li>`).join('')}</ul>${lands('')}${method}${footer}</div></main>`, script: home.script });
+await og('', sheetOf(italy));
 for (const p of PLACES) {
-  await mkdir(new URL(`${p.slug}/`, dist), { recursive: true });
-  await writeFile(new URL(`${p.slug}/index.html`, dist), country(p));
+  const a = app(p, '../'), x = about(rank, p.name), b = body({ place: p, ...trip }), l = lines(b, firstDay, 5), top = advice(l, HOUR);
+  const asked = rank.questions.filter((q) => q.picks.some((k) => plain(k.name) === p.name));
+  const e = entity(p.name);
+  page({ title: `${p.name} 다녀온 월요일 10시, 내 몸은 ${tenAt(p)} | ${NAME}`, desc: `${p.name} 시차 때문에 돌아온 첫 출근날 회의록이 언제 지렁이가 되는지 보여 줍니다. ${top.text}`, path: `${p.slug}/`, body: `${a.html}
+<h2>AI가 ${josa(p.name, '을', '를')} 권하며 한 말</h2>${x.count ? `<p><a href="${gen(p.name)}">GenRank.com에서 ${josa(p.name, '은', '는')} 국가 지수 ${e ? `${e.rank}위` : '순위 밖'}</a>이고, ${measured}에 AI 답 ${x.count}편이 권했어요. 그 가운데 시차라는 말이 나온 답은 ${x.jetlag}편이에요.</p>${x.quote ? `<ul class="quotes"><li>“${esc(x.quote.text)}”<br><small>${modelName(x.quote.a.model)}, <a href="${ask(x.quote.a.q)}">${esc(qText(x.quote.a.q))}</a>, ${x.quote.a.week} 주</small></li></ul>` : ''}` : `<p>${measured}에 이 나라를 권한 AI 답은 없었어요. <a href="${SOURCE}">국가 지수</a>에서 다른 나라를 볼 수 있어요.</p>`}
+${asked.length ? `<p>${asked.map((q) => `<a href="../q/${q.slug}/">${esc(q.text)}</a>`).join(', ')}</p>` : ''}${lands('../')}${method}${footer}</div></main>`, script: a.script });
+  await og(`${p.slug}/`, sheetOf(p));
 }
-await mkdir(new URL('demo/', dist), { recursive: true });
-await copyFile(new URL('docs/demo.mp4', root), new URL('demo/demo.mp4', dist));
-await writeFile(new URL('demo/index.html', dist), page('시연 영상: 연차 하루, 현지 몇 시간?', '연휴와 연차를 고르고 AI가 추천한 나라의 현지 시간을 견주는 39초 시연 영상입니다.', 'demo/', `<main>
-<p style="margin-top:28px"><a href="../">직접 써 보기</a></p><h1>시연 영상</h1><p class="lead">추석 사흘과 연차 이틀을 더한 아흐레를 견줘 봅니다. 39초, 소리는 없어요.</p>
-<video controls playsinline preload="metadata" src="demo.mp4" style="display:block;width:100%;max-width:420px;aspect-ratio:9/16;background:var(--ink)"></video></main><footer>${source}</footer>`));
-if (site !== '/') {
-  await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'demo/', ...PLACES.map((p) => `${p.slug}/`)].map((u) => `<url><loc>${site}${u}</loc></url>`).join('')}</urlset>`);
-  await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
+for (const q of rank.questions) {
+  const picks = q.picks.flatMap((k) => { const p = PLACES.find((x) => x.name === plain(k.name)); return p ? [{ p, n: k.models.length }] : []; });
+  const mine = (rank.answers ?? []).filter((a) => a.q === q.slug), jet = mine.filter((a) => a.jetlag);
+  const worst = picks.reduce((a, x) => { const d = (p: Place) => Math.abs(body({ place: p, ...trip }).adapted); return d(x.p) > d(a.p) ? x : a; }, picks[0]!);
+  page({ title: `“${q.text}” AI가 답한 나라, 다녀온 다음 날은 | ${NAME}`, desc: `AI 6곳이 답한 나라마다 돌아온 첫 출근날 오전 10시에 내 몸이 몇 시인지 견줍니다. 시차를 말한 답은 ${mine.length}편 중 ${jet.length}편입니다.`, path: `q/${q.slug}/`, body: `<header class="top pad">${logo('../../')}</header><main class="pad"><p class="what crumb"><a href="${ask(q.slug)}">GenRank.com 질문 원문</a>, ${rank.week} 주</p><h1>“${esc(q.text)}”<br>AI가 답한 나라에 <em>다녀온 다음 날</em></h1>
+<p>${f.weeks}주 동안 받은 답 ${mine.length}편 중 시차를 말한 답은 ${jet.length}편이에요. 아래 시각은 설날에 ${trip.end - trip.start + 1}일 다녀온 첫 출근날 오전 10시의 몸 시계예요. ${worst ? `${worst.p.name}에서 돌아온 몸이 가장 많이(${hours(Math.abs(body({ place: worst.p, ...trip }).adapted))}) 어긋나 있어요.` : ''}</p>
+<ul class="quotes">${picks.map(({ p, n }) => `<li><a href="../../${p.slug}/"><b>${p.name}</b></a> 내 몸은 ${tenAt(p)}<br><small>AI 6곳 중 ${n}곳이 답함, <a href="${gen(p.name)}">GenRank.com ${p.name}</a>, ${rank.week} 주</small></li>`).join('')}</ul>${jet.length ? `<h2>시차를 말한 답</h2>${quotes(jet)}` : ''}${method}${footer}</main>` });
+  await og(`q/${q.slug}/`, sheetOf(worst?.p ?? italy));
 }
-console.log(`${PLACES.length + 2}쪽, GenRank ${rank ? rank.week : '연결 전'}`);
+if (existsSync(new URL('docs/demo.mp4', root))) {
+  page({ title: `시연 영상 | ${NAME}`, desc: `${NAME}을 휴대폰 화면에서 직접 써 보는 영상입니다.`, path: 'demo/', body: `<header class="top pad">${logo('../')}</header><main class="pad"><h1>시연 영상</h1><p>이탈리아에 9일 다녀온 월요일의 회의록을 직접 써 봅니다.</p><video controls playsinline preload="metadata" poster="og.png" src="demo.mp4"></video><p><a href="../">직접 써 보기</a></p>${footer}</main>` });
+  await og('demo/', sheetOf(italy));
+  await copyFile(new URL('docs/demo.mp4', root), new URL('demo/demo.mp4', dist));
+}
+// 화면에 나오는 글자만 글꼴에 남긴다. 직접 적는 칸은 손글씨로 그리므로 기본 글꼴이면 된다.
+const used = [...new Set(files.map((x) => x.html.replace(/<style>[\s\S]*?<\/style>/, '')).join('') + js + '일월화수목금토 0123456789밤새벽아침낮저녁')].filter((c) => c.charCodeAt(0) >= 32).join('');
+const font = (await face('Regular', used)) + (await face('Bold', used));
+await writeFile(new URL('font.css', dist), font);
+for (const x of files) {
+  const up = '../'.repeat(x.path.split('/').length - 1);
+  await mkdir(new URL(x.path, dist), { recursive: true });
+  await writeFile(new URL(`${x.path}index.html`, dist), x.html.replace('<style>@@FONT@@', `<link rel="stylesheet" href="${up}font.css"><style>`));
+}
+await mkdir(new URL('glyphs/', dist), { recursive: true });
+for (const id of new Set(Object.keys(all).map(bundle))) await writeFile(new URL(`glyphs/${id}.json`, dist), JSON.stringify(Object.fromEntries(Object.entries(all).filter(([c]) => bundle(c) === id))));
+await writeFile(new URL('latest.json', dist), JSON.stringify({ week: rank.week, total: f.total }));
+await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${slugs.map((u) => `<url><loc>${site}${u}</loc></url>`).join('')}</urlset>`);
+await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
+console.log(`${files.length}쪽, GenRank ${rank.week}, 글꼴 ${Math.round(font.length / 1024)}KB, 손글씨 ${Math.round(JSON.stringify(all).length / 1024)}KB, 처음 글자 ${Math.round(JSON.stringify(starter).length / 1024)}KB`);

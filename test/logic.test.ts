@@ -1,60 +1,63 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SEASONS, dayOf, longest } from '../src/calendar.ts';
+import { readFileSync } from 'node:fs';
+import { RATE, best, body, gap, kss, lines, low } from '../src/body.ts';
+import { SEASONS, code, dayOf, kst, longest, workdays } from '../src/calendar.ts';
+import { facts } from '../src/facts.ts';
+import { ics } from '../src/ics.ts';
+import { bundle, write, type Glyphs } from '../src/ink.ts';
 import { PLACES } from '../src/places.ts';
-import { plain } from '../src/rank.ts';
-import { estimate, offset, plan } from '../src/trip.ts';
+import { plain, type Rank } from '../src/rank.ts';
+import { brief, clock, josa, office } from '../src/text.ts';
 
-const season = (id: string) => SEASONS.find((s) => s.id === id)!;
 const place = (slug: string) => PLACES.find((p) => p.slug === slug)!;
-const o = { evening: false, rest: false };
+const nine = longest(SEASONS[0], 3), first = workdays(nine.end, 1)[0]!;
 
-test('추석은 연차 없이 9/14~16, 이틀 쓰면 9/11~16', () => {
-  assert.deepEqual(longest(season('chuseok'), 0), { start: dayOf('0914'), end: dayOf('0916'), leave: [] });
-  const two = longest(season('chuseok'), 1);
-  assert.deepEqual([two.start, two.end], [dayOf('0911'), dayOf('0916')]);
+test('설날에 연차 사흘이면 2/6~14, 첫 출근은 2/15', () => assert.deepEqual([nine.start, nine.end, first], [dayOf('0206'), dayOf('0214'), dayOf('0215')]));
+test('출근일은 공휴일을 건너뛴다', () => assert.deepEqual(workdays(dayOf('0912'), 2).map(code), ['0913', '0917']));
+test('시차는 서머타임을 따르고 가까운 쪽으로 센다', () => {
+  assert.equal(gap(place('italy'), Date.UTC(2027, 1, 10)), -8);
+  assert.equal(gap(place('italy'), Date.UTC(2027, 6, 10)), -7);
+  assert.equal(gap(place('usa'), Date.UTC(2027, 1, 10)), 7);
 });
-test('연차를 더 써서 휴가가 짧아지지 않는다', () => {
-  for (const s of SEASONS) for (let n = 1; n <= 5; n++) {
-    const a = longest(s, n - 1), b = longest(s, n);
-    assert.ok(b.end - b.start >= a.end - a.start && b.leave.length <= n);
-  }
+test('이탈리아 9일이면 8시간을 다 옮기고, 돌아와 하루 57분씩 당겨진다', () => {
+  const b = body({ place: place('italy'), ...nine });
+  assert.equal(b.adapted, -8);
+  const h = (d: number, t: number) => b.at(kst(nine.end + d, t));
+  assert.ok(Math.abs(h(1, 22) - (-8 + RATE.earlier)) < 1e-9);
+  assert.equal(h(12, 9), 0);
 });
-test('어림한 비행시간이 실제 운항과 크게 다르지 않다', () => {
-  const real: Record<string, [number, number]> = { japan: [2.4, 2.6], thailand: [5.8, 5.4], singapore: [6.4, 6.3], france: [14.1, 11.9], switzerland: [13.2, 11.2], usa: [11, 13], mexico: [14, 15], australia: [10.3, 10.5] };
-  for (const [slug, [out, back]] of Object.entries(real)) {
-    const e = estimate(place(slug), 180);
-    assert.ok(Math.abs(e.out - out) < 1 && Math.abs(e.back - back) < 1, `${slug} ${e.out} ${e.back}`);
-  }
+test('짧게 다녀오면 덜 옮겨 간다', () => {
+  const b = body({ place: place('italy'), ...longest(SEASONS[0], 0) });
+  assert.ok(b.adapted > -8 && b.adapted < -4);
 });
-test('취리히는 겨울에 환승 시간을 더한다', () => {
-  assert.ok(estimate(place('switzerland'), dayOf('0206')).out - estimate(place('switzerland'), dayOf('0914')).out > 3);
+test('일본은 몸 시계가 그대로다', () => assert.equal(body({ place: place('japan'), ...nine }).at(kst(first, 10)), 0));
+test('졸음은 1~9점 안이고, 평소 낮에는 글씨가 무너지지 않는다', () => {
+  for (const p of PLACES) for (const z of [3, 5, 7]) for (const l of lines(body({ place: p, ...nine }), first, z)) assert.ok(l.kss >= 1 && l.kss <= 9 && l.droop >= 0 && l.droop <= 1);
+  assert.ok(lines(body({ place: place('japan'), ...nine }), first, 5).every((l) => l.droop === 0));
+  assert.ok(kss(10, 0, 3) > kss(10, 0, 7));
 });
-test('시차는 서머타임을 따른다', () => {
-  assert.equal(offset('Europe/Paris', Date.UTC(2027, 0, 5)), 1);
-  assert.equal(offset('Europe/Paris', Date.UTC(2027, 6, 5)), 2);
-  assert.equal(offset('Asia/Kathmandu', Date.UTC(2027, 0, 5)), 5.75);
+test('가장 덜 졸린 시간은 점심이 아니다', () => { for (const p of PLACES) assert.notEqual(best(lines(body({ place: p, ...nine }), first, 5)).hour, 12); });
+test('몸이 새벽 5시인 때를 서울 시각으로', () => { const b = body({ place: place('italy'), ...nine }); assert.ok(Math.abs(low(b, first) + b.at(kst(first, 12)) - 5) < 1e-9); });
+test('글씨는 졸릴수록 끊기고 줄 밖으로 나가지 않는다', () => {
+  const g: Glyphs = Object.fromEntries([...'주간회의다음일정확'].map((c) => [c, [100, 'M0 0L50 -100Z'] as [number, string]]));
+  assert.equal(write('주간회의', g, 0, 60, 500).worm, '');
+  const w = write('주간회의 다음 주 일정 확정', g, 1, 60, 500);
+  assert.ok(w.worm && w.width <= 501 && !/NaN/.test(w.letters + w.worm));
 });
-test('구간은 빈틈없이 이어지고, 합이 깨어 있는 시간과 맞는다', () => {
-  for (const s of SEASONS) for (const n of [0, 3]) for (const p of PLACES) {
-    const t = plan(longest(s, n), p, o);
-    let at = t.from;
-    for (const x of t.spans) { assert.equal(x.from, at); assert.ok(x.to > x.from); at = x.to; }
-    assert.equal(at, t.to);
-    const sum = t.spans.filter((x) => x.kind === 'awake').reduce((a, x) => a + (x.to - x.from) / 3600000, 0);
-    assert.ok(Math.abs(sum - t.awake) <= 0.5);
-  }
+test('시각을 말로 적는다', () => {
+  assert.deepEqual([clock(2.4), clock(0), clock(12), clock(23.9), clock(-3), office(17), brief(2.5)], ['새벽 2시 30분', '밤 12시', '낮 12시', '밤 12시', '밤 9시', '오후 5시', '새벽 2:30']);
+  assert.deepEqual([josa('일본', '을', '를'), josa('페루', '을', '를'), josa('오전 9시', '으로', '로')], ['일본을', '페루를', '오전 9시로']);
+  assert.deepEqual([bundle('가'), bundle('힣'), bundle('A')], ['0', '18', 'x']);
 });
-test('도쿄 사흘을 손으로 센 값과 같다', () => {
-  // 9/14 09:00 출발, 2시간 비행+1.5시간, 9/16 22:00 귀국. 현지 시차 0.
-  const t = plan(longest(season('chuseok'), 0), place('japan'), { ...o, flight: { out: 2, back: 2 } });
-  // 첫날 12:30~23시 10.5, 둘째 날 15, 셋째 날 8~17시 9
-  assert.equal(t.awake, Math.round(34.5));
+test('시차를 말한 답을 센다', () => {
+  const a = (names: string[], jetlag: string | null) => ({ q: 'q', week: '2026-12-27', model: 'm', names, jetlag, flight: null, says: {} });
+  const f = facts({ week: '2026-12-27', category: '', rankings: [], questions: [], answers: [a(['일본'], '시차가 없어요.'), a(['이탈리아'], null), a(['스페인', '일본'], '시차가 8시간이라 힘들어요.')] });
+  assert.deepEqual([f.total, f.said, f.easy, f.far, f.farSaid], [3, 2, 1, 2, 1]);
 });
-test('지수의 나라 이름을 맞춘다', () => {
+test('저장한 자료에서 시차를 말한 문장은 모두 시차라는 말이 있다', () => {
+  const r: Rank = JSON.parse(readFileSync(new URL('../data/genrank.json', import.meta.url), 'utf8'));
+  assert.ok(facts(r).total > 0 && facts(r).quotes.every((x) => x.jetlag!.includes('시차')));
   assert.equal(plain('조지아 (국가)'), '조지아');
-  assert.equal(plain('조지아(국가)'), '조지아');
 });
-test('갈 수 없는 일정은 0시간', () => {
-  assert.equal(plan(longest(season('children'), 0), place('peru'), o).awake, 0);
-});
+test('달력 파일의 회의 시각은 한국 시간과 맞는다', () => assert.match(ics(place('italy'), body({ place: place('italy'), ...nine }), first, first, 9, 'https://x'), /DTSTART:20270215T000000Z/));
