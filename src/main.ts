@@ -23,7 +23,7 @@ const state = {
 function save() {
   const q = new URLSearchParams({ s: state.season.id, l: String(state.leave), e: state.evening ? '1' : '0', r: state.rest ? '1' : '0' });
   if (state.ask) q.set('q', state.ask.slug);
-  history.replaceState(null, '', `?${q}`);
+  try { history.replaceState(null, '', `?${q}`); } catch { /* 주소를 바꿀 수 없는 틀 안에서는 그대로 둔다. */ }
 }
 function draw() {
   const b = longest(state.season, state.leave);
