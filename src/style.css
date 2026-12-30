@@ -1,0 +1,47 @@
+:root{--ink:#17233f;--soft:#56627d;--paper:#eef3f7;--line:#c5d0dc;--sun:#ffc21a;--night:#33456f;--air:#c9d4e0;--port:#8fa0b5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+main,footer{max-width:760px;margin:auto;padding:0 20px}
+a{color:inherit}
+h1{font-size:clamp(30px,8vw,50px);line-height:1.2;letter-spacing:-.035em;margin:44px 0 12px;font-weight:800}
+h2{font-size:20px;margin:44px 0 10px}
+.lead{margin:0 0 28px;color:var(--soft);max-width:34em}
+fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}
+legend,.label{font-weight:700;font-size:15px;padding:0;margin-bottom:8px;display:block}
+#seasons{display:flex;flex-wrap:wrap;gap:6px}
+#seasons label{position:relative;cursor:pointer}
+#seasons input{position:absolute;opacity:0;inset:0}
+#seasons span{display:block;padding:8px 13px;border:1px solid var(--line);border-radius:6px;background:#fff}
+#seasons input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+:focus-visible,#seasons input:focus-visible+span{outline:3px solid #2b6cf0;outline-offset:2px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;font-size:22px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.step button:disabled{opacity:.35}
+.step output{min-width:58px;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:end;margin-bottom:18px}
+.checks label{display:flex;gap:8px;align-items:center;min-height:32px}
+.checks input{width:18px;height:18px;accent-color:var(--ink)}
+select{width:100%;height:46px;padding:0 12px;font:inherit;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.result{border-top:2px solid var(--ink);padding-top:18px;margin-top:28px}
+.result>p{margin:0;color:var(--soft)}
+#when{color:var(--ink);font-weight:700}
+#finding{font-size:clamp(20px,5vw,26px);line-height:1.4;letter-spacing:-.02em;font-weight:800;color:var(--ink);margin:14px 0 18px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin:0 0 14px;padding:0;list-style:none}
+.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.key .awake,.awake{background:var(--sun);fill:var(--sun)}.key .asleep,.asleep{background:var(--night);fill:var(--night)}
+.key .air,.air{background:var(--air);fill:var(--air)}.key .port,.port{background:var(--port);fill:var(--port)}
+.axis{position:relative;height:22px;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.axis span{position:absolute;border-left:1px solid var(--line);padding-left:4px}
+#list{list-style:none;padding:0;margin:0}
+#list li{display:grid;grid-template-columns:1fr auto;align-items:end;padding:12px 0 14px;border-bottom:1px solid var(--line)}
+#list li a{text-decoration:none}#list li a b{font-size:18px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+#list li a span,#list li p{color:var(--soft);font-size:14px}
+#list strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}#list small{font-size:14px;font-weight:600}
+#list li p{grid-column:1/-1;margin:6px 0 0}
+.strip{grid-column:1/-1;display:block;width:100%;height:26px;margin-top:8px}
+.ticks line{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.55}
+#all{width:100%;min-height:46px;margin-top:14px;font:inherit;font-weight:700;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}
+footer{margin-top:52px;padding-bottom:48px;color:var(--soft);font-size:14px}
+[hidden]{display:none!important}

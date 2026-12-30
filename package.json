@@ -1,0 +1,13 @@
+{
+  "name": "hyeonji-hours",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "fetch": "node scripts/fetch.ts",
+    "build": "node scripts/build.ts",
+    "check": "tsc",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": { "@types/node": "^22", "esbuild": "^0.25", "typescript": "^5.8" }
+}
