@@ -1,4 +1,4 @@
-import { kst, type Break } from './calendar.ts';
+import { dayOf, kst, type Break } from './calendar.ts';
 import type { Place } from './places.ts';
 
 const ICN = { lat: 37.47, lon: 126.45 }, HOUR = 3600000, STEP = HOUR / 4;
@@ -12,12 +12,14 @@ export function distance(a: { lat: number; lon: number }, b: { lat: number; lon:
 }
 export interface Flight { out: number; back: number }
 /** 거리로 어림한 비행시간(시간). 편서풍 때문에 서쪽으로 갈 때 더 오래 걸린다. */
-export function estimate(place: Place): Flight {
+const SUMMER = [dayOf('0328'), dayOf('1030')] as const;
+export const stops = (place: Place, day: number) => !!place.stop || (!!place.summer && (day < SUMMER[0] || day > SUMMER[1]));
+export function estimate(place: Place, day: number): Flight {
   const km = distance(ICN, place);
   const base = (km / (km < 5000 ? 800 : 860) + 0.8) * (place.detour ?? 1);
   const east = ((place.lon - ICN.lon + 540) % 360) - 180;
   const wind = 0.07 * Math.max(-1, Math.min(1, east / 60));
-  const round = (h: number) => Math.round((h + (place.stop ? RULE.stop : 0)) * 6) / 6;
+  const round = (h: number) => Math.round((h + (stops(place, day) ? RULE.stop : 0)) * 6) / 6;
   return { out: round(base * (1 - wind)), back: round(base * (1 + wind)) };
 }
 
@@ -37,7 +39,7 @@ export interface Options { evening: boolean; rest: boolean; flight?: Flight }
 
 /** 휴가 한 번을 비행, 공항, 깨어 있는 현지, 자는 현지로 나눈다. */
 export function plan(b: Break, place: Place, o: Options): Trip {
-  const flight = o.flight ?? estimate(place);
+  const flight = o.flight ?? estimate(place, b.start);
   const from = o.evening ? kst(b.start - 1, RULE.evening) : kst(b.start, RULE.morning);
   const to = kst(o.rest ? b.end - 1 : b.end, RULE.home);
   const land = from + flight.out * HOUR, takeoff = to - flight.back * HOUR;

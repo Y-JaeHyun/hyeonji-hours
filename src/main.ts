@@ -1,7 +1,7 @@
 import { MAX_LEAVE, SEASONS, longest, dayText } from './calendar.ts';
 import { PLACES } from './places.ts';
 import { SOURCE, type Rank } from './rank.ts';
-import { plan } from './trip.ts';
+import { plan, stops } from './trip.ts';
 import { axis, breakText, esc, finding, gap, hm, strip, type Row } from './view.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -40,7 +40,7 @@ function draw() {
   $('finding').textContent = rows.length ? finding(rows, ask) : 'AI가 이 질문에 답한 나라 가운데 계산할 수 있는 곳이 없어요.';
   const shown = state.all ? rows : rows.slice(0, 12);
   $('list').innerHTML = axis(b, from, to) + shown.map(({ place, trip, said }) => `<li>
-    <a href="${place.slug}/"><b>${place.name}</b> <span>${place.city}${place.stop ? ', 환승' : ''}</span></a>
+    <a href="${place.slug}/"><b>${place.name}</b> <span>${place.city}${stops(place, b.start) ? ', 환승' : ''}</span></a>
     <strong>${trip.awake ? `${trip.awake}<small>시간</small>` : '<small>못 머물러요</small>'}</strong>
     ${strip(trip, b, from, to)}
     <p>${ask ? `AI ${ask.models}곳 중 ${said}곳이 추천 · ` : ''}가는 데 ${hm(trip.flight.out)} · ${gap(trip.diff)}</p></li>`).join('');

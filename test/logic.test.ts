@@ -20,11 +20,14 @@ test('연차를 더 써서 휴가가 짧아지지 않는다', () => {
   }
 });
 test('어림한 비행시간이 실제 운항과 크게 다르지 않다', () => {
-  const real: Record<string, [number, number]> = { japan: [2.4, 2.6], thailand: [5.8, 5.4], singapore: [6.4, 6.3], france: [14.3, 12.2], usa: [11, 13], australia: [10.3, 10.5] };
+  const real: Record<string, [number, number]> = { japan: [2.4, 2.6], thailand: [5.8, 5.4], singapore: [6.4, 6.3], france: [14.1, 11.9], switzerland: [13.2, 11.2], usa: [11, 13], mexico: [14, 15], australia: [10.3, 10.5] };
   for (const [slug, [out, back]] of Object.entries(real)) {
-    const e = estimate(place(slug));
+    const e = estimate(place(slug), 180);
     assert.ok(Math.abs(e.out - out) < 1 && Math.abs(e.back - back) < 1, `${slug} ${e.out} ${e.back}`);
   }
+});
+test('취리히는 겨울에 환승 시간을 더한다', () => {
+  assert.ok(estimate(place('switzerland'), dayOf('0206')).out - estimate(place('switzerland'), dayOf('0914')).out > 3);
 });
 test('시차는 서머타임을 따른다', () => {
   assert.equal(offset('Europe/Paris', Date.UTC(2027, 0, 5)), 1);

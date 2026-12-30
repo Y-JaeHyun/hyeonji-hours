@@ -1,7 +1,7 @@
-/** 나라마다 대표 공항 한 곳. 좌표는 OurAirports(퍼블릭 도메인). stop은 인천 직항이 없다고 보고 환승 시간을 더하는 곳. */
-export interface Place { slug: string; name: string; city: string; iata: string; lat: number; lon: number; tz: string; stop?: true; detour?: number }
-const EU = 1.2; // 러시아 영공을 돌아가는 유럽 노선
-const p = (slug: string, name: string, city: string, iata: string, lat: number, lon: number, tz: string, x: { stop?: true; detour?: number } = {}): Place => ({ slug, name, city, iata, lat, lon, tz, ...x });
+/** 나라마다 대표 공항 한 곳. 좌표는 OurAirports(퍼블릭 도메인). stop은 정기 직항이 없다고 보고 환승 시간을 더하는 곳, summer는 하계(3/28~10/30)에만 직항이 있는 곳. */
+export interface Place { slug: string; name: string; city: string; iata: string; lat: number; lon: number; tz: string; stop?: true; summer?: true; detour?: number }
+const EU = 1.14; // 러시아 영공을 돌아가는 유럽 노선
+const p = (slug: string, name: string, city: string, iata: string, lat: number, lon: number, tz: string, x: { stop?: true; summer?: true; detour?: number } = {}): Place => ({ slug, name, city, iata, lat, lon, tz, ...x });
 export const PLACES: Place[] = [
   p('japan', '일본', '도쿄', 'NRT', 35.77, 140.39, 'Asia/Tokyo'),
   p('vietnam', '베트남', '다낭', 'DAD', 16.04, 108.2, 'Asia/Ho_Chi_Minh'),
@@ -24,7 +24,7 @@ export const PLACES: Place[] = [
   p('morocco', '모로코', '카사블랑카', 'CMN', 33.37, -7.59, 'Africa/Casablanca', { stop: true, detour: EU }),
   p('italy', '이탈리아', '로마', 'FCO', 41.8, 12.25, 'Europe/Rome', { detour: EU }),
   p('spain', '스페인', '바르셀로나', 'BCN', 41.3, 2.08, 'Europe/Madrid', { detour: EU }),
-  p('switzerland', '스위스', '취리히', 'ZRH', 47.46, 8.55, 'Europe/Zurich', { detour: EU }),
+  p('switzerland', '스위스', '취리히', 'ZRH', 47.46, 8.55, 'Europe/Zurich', { summer: true, detour: EU }),
   p('portugal', '포르투갈', '리스본', 'LIS', 38.78, -9.14, 'Europe/Lisbon', { detour: EU }),
   p('france', '프랑스', '파리', 'CDG', 49.01, 2.55, 'Europe/Paris', { detour: EU }),
   p('uk', '영국', '런던', 'LHR', 51.47, -0.46, 'Europe/London', { detour: EU }),
