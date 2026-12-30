@@ -92,7 +92,7 @@ const found = `<h2>AI는 시차를 말해 주지 않았어요</h2><p class="coun
 const method = `<h2>어떻게 어림했나</h2><p>몸 시계는 서쪽으로 가면 하루 92분, 동쪽으로 가면 하루 57분씩 옮겨 간다는 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2829880">시차 연구의 평균값</a>을 써요. 여행지에서 옮겨 간 만큼 돌아와서 되돌아오고, 두 방향 중 먼저 끝나는 쪽으로 움직인다고 봐요. 마지막 날 밤 10시에 도착해 아침 7시에 일어난다고 쳤어요.</p>
 <p>졸음은 깨어 있은 시간, 잔 시간, 몸 시계를 더하는 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4203690">세 과정 모형</a>으로 1~9점(KSS)을 내요. 점수가 4.3을 넘으면 글씨가 기울고 5.75면 거의 다 지렁이가 돼요. 이 기준은 그림을 위해 이 사이트가 정했어요. 커피, 나이, 비행기에서 잔 잠은 넣지 않았어요. 나라마다 대표 공항이 있는 도시의 시차를 써요.</p>`;
 const tenAt = (p: Place) => { const l: Line = lines(body({ place: p, ...trip }), firstDay, 5)[1]!; return clock(HOUR + l.shift); };
-const lands = (base: string) => `<h2>나라마다, 월요일 오전 10시에 내 몸은</h2><p>설날에 ${trip.end - trip.start + 1}일 다녀온 다음 날이에요.</p><ul class="lands">${[...PLACES].sort((x, y) => (entity(x.name)?.rank ?? 999) - (entity(y.name)?.rank ?? 999)).map((p) => `<li><a href="${base}${p.slug}/">${p.name}</a><small>${tenAt(p)}</small></li>`).join('')}</ul>`;
+const lands = (base: string) => `<h2>나라마다, 월요일 오전 10시에 내 몸은</h2><p>설날에 ${trip.end - trip.start + 1}일 다녀온 다음 날이에요. 순위는 <a href="${SOURCE}">GenRank.com 국가 지수</a> ${rank.week} 주예요.</p><ul class="lands">${[...PLACES].sort((x, y) => (entity(x.name)?.rank ?? 999) - (entity(y.name)?.rank ?? 999)).map((p) => `<li><a href="${base}${p.slug}/">${p.name}</a><small>${tenAt(p)}</small><small><a class="src" href="${gen(p.name)}">GenRank.com ${entity(p.name) ? `${entity(p.name)!.rank}위` : '국가 지수'}</a></small></li>`).join('')}</ul>`;
 
 const italy = PLACES.find((p) => p.slug === 'italy')!;
 const sheetOf = (p: Place) => sheet(p, firstDay, lines(body({ place: p, ...trip }), firstDay, 5), NOTES, all, true);
@@ -102,7 +102,7 @@ const byAsk = scores(rank, trip, firstDay, HOUR, 'q'), byModel = scores(rank, tr
 const bar = (x: { total: number; worm: number }) => `<span class="tally"><i style="width:${Math.round((x.worm / x.total) * 100)}%"></i></span><b>${x.total}편 중 ${x.worm}편</b>`;
 const topAsk = byAsk[0]!, noAsk = byAsk.filter((x) => !x.worm).length;
 const blame = (base: string) => `<h2>월요일을 망치는 건 어떤 질문일까</h2><p>${f.weeks}주 동안 AI가 <b>먼저 적은 나라</b>에 설날 ${trip.end - trip.start + 1}일을 다녀오면, 첫 출근날 오전 10시에 글씨가 끊기는 답을 셌어요. “${esc(qText(topAsk.key))}”는 ${topAsk.total}편 중 ${topAsk.worm}편이에요.${noAsk ? ` ${noAsk}개 질문은 한 편도 없어요.` : ''}</p>
-<ul class="bars">${byAsk.map((x) => `<li><a href="${base}q/${x.key}/">${esc(qText(x.key))}</a>${bar(x)}</li>`).join('')}</ul><h3>AI마다 세면</h3><ul class="bars">${byModel.map((x) => `<li><span>${modelName(x.key)}</span>${bar(x)}</li>`).join('')}</ul><p><small>출처: <a href="${SOURCE}">GenRank.com 국가 질문</a>, ${measured}. 답에 먼저 적힌 나라를 셌고, 글씨가 끊기는 기준은 이 사이트가 정했어요.</small></p>`;
+<ul class="bars">${byAsk.map((x) => `<li><a href="${base}q/${x.key}/">${esc(qText(x.key))}</a>${bar(x)}<small><a href="${ask(x.key)}">GenRank.com 질문 원문</a>, ${measured}</small></li>`).join('')}</ul><h3>AI마다 세면</h3><ul class="bars">${byModel.map((x) => `<li><span>${modelName(x.key)}</span>${bar(x)}</li>`).join('')}</ul><p><small>출처: <a href="${SOURCE}">GenRank.com 국가 질문</a>, ${measured}. 답에 먼저 적힌 나라를 셌고, 글씨가 끊기는 기준은 이 사이트가 정했어요.</small></p>`;
 const home = app(place(worstOf(HOME)?.picks[0]) ?? italy, '', HOME, {});
 page({ title: `${NAME}: 여행 다녀온 첫 출근날, 몇 시에 졸릴까`, desc: WHAT, path: '', body: `${home.html}${blame('')}${found}${quotes()}${lands('')}${method}${footer}</div></main>`, script: home.script });
 await og('', askSheet(HOME, atTen, all));
