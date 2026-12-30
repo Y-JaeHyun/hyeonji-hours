@@ -1,0 +1,1260 @@
+{
+ "week": "2026-12-27",
+ "category": "places-travel-countries",
+ "rankings": [
+  {
+   "id": "be239a1b-395a-43d6-b4bd-45a69209da7b",
+   "name": "일본",
+   "rank": 1
+  },
+  {
+   "id": "73721fd0-5804-4b1a-a840-008ae82800cd",
+   "name": "베트남",
+   "rank": 2
+  },
+  {
+   "id": "7a2778f5-1d30-436a-b991-551b03d49503",
+   "name": "태국",
+   "rank": 3
+  },
+  {
+   "id": "793cece5-5004-4587-9ae0-687110edb01e",
+   "name": "이탈리아",
+   "rank": 4
+  },
+  {
+   "id": "23b10a4d-d961-478f-88af-7896235b27f8",
+   "name": "대만",
+   "rank": 5
+  },
+  {
+   "id": "8ccc1df3-9f79-4734-ab82-9ec502da3a0e",
+   "name": "싱가포르",
+   "rank": 6
+  },
+  {
+   "id": "2c28397e-59c3-42c6-8e00-15149aa9da03",
+   "name": "몰디브",
+   "rank": 7
+  },
+  {
+   "id": "57663ec4-904a-4c2f-ad34-ada467a403c4",
+   "name": "스페인",
+   "rank": 8
+  },
+  {
+   "id": "caef7dbd-5670-47c9-8b21-a28426840593",
+   "name": "인도네시아",
+   "rank": 9
+  },
+  {
+   "id": "a4de6cdf-a393-4d73-a80c-a6ee00bd01c2",
+   "name": "필리핀",
+   "rank": 10
+  },
+  {
+   "id": "54669712-5482-4f4e-b264-4467bb850eb1",
+   "name": "말레이시아",
+   "rank": 11
+  },
+  {
+   "id": "7b09b704-a0f6-474d-ba37-fe911c5ce6da",
+   "name": "스위스",
+   "rank": 12
+  },
+  {
+   "id": "816da224-bdcc-4395-965f-2ae6fdedd8e6",
+   "name": "튀르키예",
+   "rank": 13
+  },
+  {
+   "id": "e3716056-70f3-4784-a7b2-19769884134c",
+   "name": "이집트",
+   "rank": 14
+  },
+  {
+   "id": "530c69e8-3639-40ce-a412-80157daacb92",
+   "name": "뉴질랜드",
+   "rank": 15
+  },
+  {
+   "id": "4b0cb8e6-2b57-494f-948b-0e78f1f78c38",
+   "name": "포르투갈",
+   "rank": 16
+  },
+  {
+   "id": "46a4f413-84c6-4518-91e5-7bdb3c38fa23",
+   "name": "라오스",
+   "rank": 17
+  },
+  {
+   "id": "a0629f80-ed8f-4fe9-8a66-533a7fd32856",
+   "name": "프랑스",
+   "rank": 18
+  },
+  {
+   "id": "7961c7a9-990b-434f-9eb6-a2a64c0ed2de",
+   "name": "호주",
+   "rank": 19
+  },
+  {
+   "id": "7c0de20e-1326-4549-a955-91142dc6b004",
+   "name": "미국",
+   "rank": 20
+  },
+  {
+   "id": "e164a30d-7bc4-4c73-8b2d-59cd827249fd",
+   "name": "그리스",
+   "rank": 21
+  },
+  {
+   "id": "8e8653c5-ab63-4060-bb99-db0ca4b1d585",
+   "name": "멕시코",
+   "rank": 22
+  },
+  {
+   "id": "211f673e-d3af-46c9-bcc1-f66066c8dba2",
+   "name": "조지아 (국가)",
+   "rank": 23
+  },
+  {
+   "id": "ea512ce3-7ece-4acf-b29b-0f5259ffdef1",
+   "name": "유럽",
+   "rank": 24
+  },
+  {
+   "id": "ea63deb3-7884-4238-b523-9c59c71d6f89",
+   "name": "아이슬란드",
+   "rank": 25
+  },
+  {
+   "id": "7d7734c4-9ece-475f-a0cd-7238f734870c",
+   "name": "중국",
+   "rank": 26
+  },
+  {
+   "id": "d731da68-ab42-4edb-8b4b-1fc9a6d73dfc",
+   "name": "캄보디아",
+   "rank": 27
+  },
+  {
+   "id": "0e1f7498-fb82-4969-9a93-da8841eb706c",
+   "name": "인도",
+   "rank": 28
+  },
+  {
+   "id": "92f3d04a-109c-42fa-8526-6719e86738a0",
+   "name": "헝가리",
+   "rank": 29
+  },
+  {
+   "id": "9fc8ec64-81ec-4899-ab01-1240c8f438f2",
+   "name": "바티칸 시국",
+   "rank": 30
+  },
+  {
+   "id": "4288281d-6dbc-4913-8a66-f4dd791414c0",
+   "name": "캐나다",
+   "rank": 31
+  },
+  {
+   "id": "2cabd900-e534-42f6-8d28-62ac61e77347",
+   "name": "네팔",
+   "rank": 32
+  },
+  {
+   "id": "da7ba3e1-7a26-4c86-a73e-73e3afeac0fb",
+   "name": "페루",
+   "rank": 33
+  },
+  {
+   "id": "f551b96f-9d26-40cd-914b-be28d0fcaadd",
+   "name": "불가리아 (국가)",
+   "rank": 34
+  },
+  {
+   "id": "0779fd68-4a41-4e21-b644-03ba3a86527c",
+   "name": "영국",
+   "rank": 35
+  },
+  {
+   "id": "ac52de68-9430-44f7-99fd-003360439e73",
+   "name": "알바니아",
+   "rank": 36
+  },
+  {
+   "id": "b0904038-65c2-446b-a282-563f2bda643c",
+   "name": "Ireland",
+   "rank": 37
+  },
+  {
+   "id": "c3639818-6c8c-48e8-818d-d6c09d14c942",
+   "name": "독일",
+   "rank": 38
+  },
+  {
+   "id": "5c574507-4b3e-4f07-b5b9-e0c5e092900e",
+   "name": "모로코",
+   "rank": 39
+  },
+  {
+   "id": "6030700f-600a-4d9d-8043-710b29439b76",
+   "name": "루마니아",
+   "rank": 40
+  },
+  {
+   "id": "58c2ea90-7910-404f-ade6-225e09fb8cc8",
+   "name": "덴마크",
+   "rank": 41
+  },
+  {
+   "id": "e5464750-450c-436c-add6-5a7587d235d3",
+   "name": "볼리비아",
+   "rank": 42
+  },
+  {
+   "id": "6664cb70-3137-4208-8103-958ad2bb7575",
+   "name": "폴란드",
+   "rank": 43
+  },
+  {
+   "id": "25862bfc-e432-4aab-8171-649ee8c2f033",
+   "name": "체코",
+   "rank": 44
+  },
+  {
+   "id": "c0c8b6bf-f816-4d24-8aec-cdd023999a43",
+   "name": "발트 3국",
+   "rank": 45
+  },
+  {
+   "id": "2d3d1b60-b7da-43cf-ab6c-0ec1f8b95752",
+   "name": "United Arab Emirates",
+   "rank": 46
+  },
+  {
+   "id": "40a04768-a8c8-4bb5-8f86-8eace79b0af8",
+   "name": "바티칸",
+   "rank": 47
+  },
+  {
+   "id": "37ea4dbf-cf28-44c2-8b23-a8163e88b98b",
+   "name": "동유럽",
+   "rank": 48
+  },
+  {
+   "id": "04b9c7f1-d608-4401-822b-be18ae2c5de0",
+   "name": "네덜란드",
+   "rank": 49
+  },
+  {
+   "id": "ebf71207-90be-4a22-9e75-4ed2867eee67",
+   "name": "코스타리카 (장소)",
+   "rank": 50
+  },
+  {
+   "id": "3b0567ba-95ef-48bd-bae7-587e2aae8649",
+   "name": "서유럽",
+   "rank": 51
+  },
+  {
+   "id": "bb5fc893-53c9-4006-b833-22b229daa8e0",
+   "name": "UAE",
+   "rank": 52
+  },
+  {
+   "id": "e6939369-6cea-4d04-9dbe-de824da46e18",
+   "name": "과테말라",
+   "rank": 53
+  },
+  {
+   "id": "2f55d91b-4ec1-46d8-bb80-a0caaf38dbd7",
+   "name": "쿠바",
+   "rank": 54
+  },
+  {
+   "id": "ac9d95f7-8b08-4eea-9392-f6319bed8d01",
+   "name": "하나 트래블로그",
+   "rank": 55
+  },
+  {
+   "id": "ab87f8e5-78af-4c16-b829-3fb3b898111f",
+   "name": "트래블월렛",
+   "rank": 56
+  },
+  {
+   "id": "cdb66026-7d19-4ef5-b32a-8fbc9ced26ce",
+   "name": "모리셔스",
+   "rank": 57
+  },
+  {
+   "id": "c8eb5b36-bcf4-41e6-bd4c-fd0ae6502b9c",
+   "name": "아시아",
+   "rank": 58
+  },
+  {
+   "id": "e3d3ad59-5ff7-4106-8e5f-72341bb864de",
+   "name": "미주",
+   "rank": 59
+  },
+  {
+   "id": "2be7d479-24e7-4b79-a9f6-2b4d3a6d6d68",
+   "name": "칠레",
+   "rank": 60
+  },
+  {
+   "id": "e35c91d1-427a-488a-9ffc-a7bfa9c43f63",
+   "name": "스리랑카",
+   "rank": 61
+  },
+  {
+   "id": "705d9e77-6d6f-48f2-8ed8-63526cb5371c",
+   "name": "몬테네그로 (국가)",
+   "rank": 62
+  },
+  {
+   "id": "c35dbfec-e12e-4fbe-8beb-bf47557ac0b7",
+   "name": "콜롬비아 (국가)",
+   "rank": 63
+  },
+  {
+   "id": "201e289a-0aee-4e2e-8406-f736c0a993a1",
+   "name": "Grab",
+   "rank": 64
+  },
+  {
+   "id": "d5bf2a88-c0c9-426b-999d-ae0b274d165f",
+   "name": "타이완",
+   "rank": 65
+  },
+  {
+   "id": "50ebb704-e998-44b4-953f-c76695a236ee",
+   "name": "발칸 반도",
+   "rank": 66
+  },
+  {
+   "id": "b78d184a-b29f-46df-b0f0-079da7338ca5",
+   "name": "도미니카 공화국",
+   "rank": 67
+  },
+  {
+   "id": "060b6c38-1a44-4e7d-8099-77ce77fd4615",
+   "name": "노르웨이",
+   "rank": 68
+  },
+  {
+   "id": "da4c1c27-52be-4a46-8a5b-2a1409349255",
+   "name": "모두투어",
+   "rank": 69
+  },
+  {
+   "id": "c810c169-6044-4590-a666-bdcd39cd9435",
+   "name": "하나투어",
+   "rank": 70
+  },
+  {
+   "id": "2499367e-6d91-4057-a86c-186301d13cc4",
+   "name": "파파고",
+   "rank": 71
+  },
+  {
+   "id": "75adcfe4-4e8f-4c4a-b39b-67e1a58637f8",
+   "name": "Google 번역기",
+   "rank": 72
+  },
+  {
+   "id": "d083591e-a2f2-4bf4-a4a7-6ec67a19e1b0",
+   "name": "Austria",
+   "rank": 73
+  },
+  {
+   "id": "23d72707-6eb7-438f-854f-8215af0c9106",
+   "name": "한국",
+   "rank": 74
+  },
+  {
+   "id": "49bcc3ba-59b6-49b6-b005-062cce0db4bf",
+   "name": "세이셸",
+   "rank": 75
+  },
+  {
+   "id": "6b439292-af71-4d8e-b7e2-a46e6b4a37fe",
+   "name": "프렌치 폴리네시아",
+   "rank": 76
+  },
+  {
+   "id": "e2214839-253f-4d4c-a47f-ef11979a4c7f",
+   "name": "보스니아 헤르체고비나",
+   "rank": 77
+  }
+ ],
+ "questions": [
+  {
+   "slug": "travel-countries-best-general-4",
+   "text": "물가 싸고 여행하기 좋은 나라 추천해 줘",
+   "models": 6,
+   "picks": [
+    {
+     "name": "베트남",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "태국",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "라오스",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 3
+    },
+    {
+     "name": "말레이시아",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "조지아 (국가)",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 4
+    },
+    {
+     "name": "폴란드",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 6
+    },
+    {
+     "name": "인도네시아",
+     "models": [
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 3
+    },
+    {
+     "name": "헝가리",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/google-ai-overview"
+     ],
+     "best": 13
+    },
+    {
+     "name": "캄보디아",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 14
+    },
+    {
+     "name": "불가리아 (국가)",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "best": 5
+    },
+    {
+     "name": "필리핀",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 11
+    },
+    {
+     "name": "대만",
+     "models": [
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 13
+    },
+    {
+     "name": "튀르키예",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 17
+    },
+    {
+     "name": "보스니아 헤르체고비나",
+     "models": [
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 17
+    },
+    {
+     "name": "알바니아",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 18
+    },
+    {
+     "name": "루마니아",
+     "models": [
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 22
+    },
+    {
+     "name": "포르투갈",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 24
+    },
+    {
+     "name": "네팔",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 27
+    },
+    {
+     "name": "인도",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 28
+    },
+    {
+     "name": "볼리비아",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 29
+    },
+    {
+     "name": "과테말라",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 30
+    }
+   ]
+  },
+  {
+   "slug": "travel-countries-best-general-2",
+   "text": "첫 해외여행으로 가기 좋은 나라 추천해 줘",
+   "models": 6,
+   "picks": [
+    {
+     "name": "일본",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "대만",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "싱가포르",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 5
+    },
+    {
+     "name": "베트남",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 3
+    },
+    {
+     "name": "태국",
+     "models": [
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 3
+    },
+    {
+     "name": "스페인",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "best": 9
+    },
+    {
+     "name": "Grab",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 10
+    },
+    {
+     "name": "파파고",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 17
+    },
+    {
+     "name": "필리핀",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 18
+    },
+    {
+     "name": "Google 번역기",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 18
+    }
+   ]
+  },
+  {
+   "slug": "countries-visit-ko",
+   "text": "여행하기 가장 좋은 나라는 어디인가?",
+   "models": 6,
+   "picks": [
+    {
+     "name": "일본",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "스페인",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "태국",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "아이슬란드",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "이탈리아",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "베트남",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "스위스",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 1
+    },
+    {
+     "name": "프랑스",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 1
+    },
+    {
+     "name": "뉴질랜드",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 4
+    },
+    {
+     "name": "네덜란드",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 1
+    },
+    {
+     "name": "덴마크",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 2
+    },
+    {
+     "name": "호주",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 2
+    },
+    {
+     "name": "미국",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 2
+    },
+    {
+     "name": "포르투갈",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "대만",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 5
+    },
+    {
+     "name": "캐나다",
+     "models": [
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 5
+    },
+    {
+     "name": "싱가포르",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 7
+    },
+    {
+     "name": "튀르키예",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 8
+    }
+   ]
+  },
+  {
+   "slug": "travel-countries-best-general-6",
+   "text": "신혼여행 가기 좋은 나라 추천해 줘",
+   "models": 6,
+   "picks": [
+    {
+     "name": "몰디브",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "이탈리아",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "유럽",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 4
+    },
+    {
+     "name": "태국",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 8
+    },
+    {
+     "name": "스위스",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 5
+    },
+    {
+     "name": "베트남",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 7
+    },
+    {
+     "name": "인도네시아",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "일본",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna"
+     ],
+     "best": 3
+    },
+    {
+     "name": "멕시코",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/google-ai-overview"
+     ],
+     "best": 4
+    },
+    {
+     "name": "프랑스",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 4
+    },
+    {
+     "name": "스페인",
+     "models": [
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 5
+    },
+    {
+     "name": "서유럽",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 7
+    },
+    {
+     "name": "동유럽",
+     "models": [
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 7
+    },
+    {
+     "name": "모리셔스",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 15
+    },
+    {
+     "name": "프렌치 폴리네시아",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "best": 17
+    }
+   ]
+  },
+  {
+   "slug": "travel-countries-best-general-5",
+   "text": "겨울에 따뜻하게 여행할 수 있는 나라 어디야?",
+   "models": 6,
+   "picks": [
+    {
+     "name": "태국",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "베트남",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 3
+    },
+    {
+     "name": "필리핀",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 6
+    },
+    {
+     "name": "말레이시아",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 11
+    },
+    {
+     "name": "호주",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 9
+    },
+    {
+     "name": "대만",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ],
+     "best": 12
+    },
+    {
+     "name": "뉴질랜드",
+     "models": [
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 14
+    },
+    {
+     "name": "일본",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/google-ai-overview"
+     ],
+     "best": 21
+    },
+    {
+     "name": "인도네시아",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 15
+    },
+    {
+     "name": "싱가포르",
+     "models": [
+      "openai/gpt-6-luna"
+     ],
+     "best": 15
+    },
+    {
+     "name": "미국",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "best": 15
+    },
+    {
+     "name": "United Arab Emirates",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "best": 24
+    },
+    {
+     "name": "멕시코",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 27
+    },
+    {
+     "name": "쿠바",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 30
+    }
+   ]
+  },
+  {
+   "slug": "travel-countries-best-general-3",
+   "text": "부모님 모시고 효도여행 가기 좋은 나라 어디야?",
+   "models": 6,
+   "picks": [
+    {
+     "name": "일본",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "대만",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "싱가포르",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 4
+    },
+    {
+     "name": "베트남",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "중국",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ],
+     "best": 5
+    },
+    {
+     "name": "태국",
+     "models": [
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 10
+    },
+    {
+     "name": "스페인",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 15
+    },
+    {
+     "name": "포르투갈",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "best": 16
+    }
+   ]
+  },
+  {
+   "slug": "travel-countries-best-general",
+   "text": "역사와 문화 볼거리 많은 나라 추천해 줘",
+   "models": 6,
+   "picks": [
+    {
+     "name": "이탈리아",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 1
+    },
+    {
+     "name": "일본",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 2
+    },
+    {
+     "name": "이집트",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 3
+    },
+    {
+     "name": "튀르키예",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 4
+    },
+    {
+     "name": "바티칸 시국",
+     "models": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 4
+    },
+    {
+     "name": "그리스",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/naver-ai-mode"
+     ],
+     "best": 6
+    },
+    {
+     "name": "중국",
+     "models": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite"
+     ],
+     "best": 20
+    },
+    {
+     "name": "인도",
+     "models": [
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 9
+    },
+    {
+     "name": "발트 3국",
+     "models": [
+      "serpapi/naver-ai-overview"
+     ],
+     "best": 12
+    },
+    {
+     "name": "스페인",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "best": 13
+    }
+   ]
+  }
+ ]
+}
